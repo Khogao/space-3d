@@ -1,0 +1,2685 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ASTROMETRICS // SOLAR SYSTEM 3D — Helical Vortex & Wiki</title>
+  <style>
+    :root {
+      --bg: #040507;
+      --panel: rgba(12, 14, 18, 0.84);
+      --panel-solid: rgba(13, 15, 20, 0.94);
+      --border: rgba(255, 255, 255, 0.14);
+      --border-dim: rgba(255, 255, 255, 0.08);
+      --text: #eceff4;
+      --muted: #8b95a5;
+      --cyan: #8ab0d4;
+      --amber: #d4a853;
+      --green: #4ade80;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #040507; color: var(--text);
+      font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none; -webkit-user-select: none;
+    }
+    #canvas-wrap { position: fixed; inset: 0; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .scifi-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 2;
+      background: radial-gradient(circle at center, transparent 66%, rgba(0, 0, 0, 0.48) 100%);
+    }
+
+    body.cinema .hud,
+    body.cinema .wiki-drawer,
+    body.cinema #poi-labels-layer,
+    body.cinema .scifi-overlay { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.35s ease; }
+
+    #cinema-exit {
+      position: fixed; bottom: 16px; right: 16px; z-index: 30;
+      display: none; background: rgba(4, 10, 22, 0.72);
+      border: 1px solid var(--border); color: var(--cyan);
+      padding: 6px 12px; border-radius: 4px; font-family: ui-monospace, monospace;
+      font-size: 11px; cursor: pointer; backdrop-filter: blur(8px);
+    }
+    body.cinema #cinema-exit { display: inline-flex; }
+
+    .hud {
+      position: fixed; z-index: 10;
+      background: var(--panel);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 12px 14px; font-size: 12px; line-height: 1.45;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.3s ease;
+    }
+
+    .epoch-banner {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 12; max-width: 480px; width: calc(100vw - 320px);
+      background: var(--panel-solid); border: 1px solid rgba(212, 168, 83, 0.45);
+      border-radius: 6px; padding: 9px 13px; font-size: 12px; line-height: 1.45;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55); display: none;
+    }
+    .epoch-banner-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .epoch-banner-title { font-weight: 700; color: var(--amber); font-size: 12.5px; }
+    .epoch-banner-text { color: #d8dee9; font-size: 11.5px; }
+    @media (max-width: 960px) { .epoch-banner { top: auto; bottom: 68px; width: calc(100vw - 28px); } }
+
+    .hud-top-left { top: 14px; left: 14px; width: 268px; padding: 10px 12px; }
+    .hud-bottom {
+      bottom: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: center;
+      width: fit-content; max-width: calc(100vw - 24px); padding: 6px 10px;
+      border-radius: 16px;
+    }
+    .hud-bottom::-webkit-scrollbar { display: none; }
+    .hud-select {
+      appearance: none; -webkit-appearance: none;
+      flex: 0 0 auto; height: 28px; line-height: 26px; max-width: 156px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      background: rgba(255, 255, 255, 0.05); color: var(--text);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 0 22px 0 10px; font-size: 11px; font-weight: 500;
+      font-family: ui-monospace, monospace; cursor: pointer; outline: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 11px) 50%, calc(100% - 7px) 50%;
+      background-size: 4px 4px, 4px 4px; background-repeat: no-repeat;
+    }
+    .hud-select:hover, .hud-select:focus-visible { border-color: rgba(255,255,255,0.4); background-color: rgba(255,255,255,0.1); }
+    .hud-select option { background: #0d0f14; color: #eceff4; }
+    .hud-bottom button, .hud-bottom a.btn {
+      flex: 0 0 auto; height: 28px; border-radius: 999px; padding: 0 10px;
+    }
+
+    .sys-tag {
+      font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--cyan); opacity: 0.85; margin-bottom: 4px;
+    }
+    h1 {
+      font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: ui-monospace, monospace; font-size: 10px; font-weight: 600;
+      padding: 2px 7px; border-radius: 3px;
+      background: rgba(56, 242, 148, 0.12); color: var(--green);
+      border: 1px solid rgba(56, 242, 148, 0.4);
+    }
+    .dot-live {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 8px var(--green); animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.75); } }
+
+    .sub { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .kv-grid {
+      display: grid; grid-template-columns: auto 1fr; gap: 4px 12px;
+      margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border-dim);
+      font-family: ui-monospace, monospace; font-size: 11.5px; font-variant-numeric: tabular-nums;
+    }
+    .kv-k { color: var(--muted); }
+    .kv-v { text-align: right; font-weight: 600; color: var(--text); }
+    .kv-v.amber { color: var(--amber); }
+    .kv-v.cyan { color: var(--cyan); }
+
+    button, a.btn {
+      appearance: none; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04); color: var(--text);
+      padding: 6px 9px; border-radius: 4px; font-size: 11px; font-weight: 500;
+      letter-spacing: 0.02em; cursor: pointer; text-decoration: none; transition: all 0.15s ease;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+      font-family: ui-monospace, monospace;
+    }
+    button:focus-visible, a.btn:focus-visible, input:focus-visible {
+      outline: 2px solid var(--amber); outline-offset: 2px;
+    }
+    button:hover, a.btn:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.34); }
+    button.active { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.5); color: #fff; }
+    a.btn-back { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.24); color: var(--text); }
+    button.btn-amber { background: rgba(212, 168, 83, 0.12); border-color: rgba(212, 168, 83, 0.45); color: var(--amber); }
+    button.btn-amber:hover { background: rgba(212, 168, 83, 0.22); border-color: var(--amber); }
+    button.btn-vortex.active {
+      background: rgba(212, 168, 83, 0.22); border-color: var(--amber); color: var(--amber);
+    }
+
+    .sep { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
+
+    /* Wiki Slide-Over Drawer */
+    .wiki-drawer {
+      position: fixed; top: 14px; right: 14px; bottom: 68px; width: 356px; max-width: calc(100vw - 28px);
+      z-index: 20; display: flex; flex-direction: column;
+      background: var(--panel-solid);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 6px;
+      box-shadow: 0 12px 44px rgba(0, 0, 0, 0.65), 0 0 28px rgba(0, 240, 255, 0.1);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: text; -webkit-user-select: text;
+    }
+    .wiki-drawer.collapsed { transform: translateX(calc(100% + 14px)); pointer-events: none; }
+    .wiki-edge-tab {
+      position: absolute; left: -32px; top: 50%; transform: translateY(-50%);
+      width: 32px; height: 92px; padding: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      background: var(--panel-solid); border: 1px solid var(--border); border-right: none;
+      border-radius: 8px 0 0 8px; color: var(--amber); cursor: grab; pointer-events: auto;
+      box-shadow: -6px 0 18px rgba(0, 0, 0, 0.45);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .wiki-edge-tab:hover { background: rgba(0, 240, 255, 0.16); border-color: var(--cyan); color: #fff; }
+    .wiki-edge-tab:active { cursor: grabbing; }
+    .wiki-edge-tab .tab-arrow { font-size: 15px; line-height: 1; font-weight: 700; transition: transform 0.25s ease; }
+    .wiki-edge-tab .tab-text {
+      writing-mode: vertical-rl; text-orientation: mixed;
+      font-size: 9.5px; letter-spacing: 0.14em; font-weight: 700;
+    }
+    .wiki-drawer:not(.collapsed) .wiki-edge-tab .tab-arrow { transform: rotate(180deg); }
+    .wiki-header {
+      padding: 12px 14px; border-bottom: 1px solid var(--border-dim);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .wiki-search-bar {
+      padding: 8px 14px; border-bottom: 1px solid var(--border-dim);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .wiki-search-bar input {
+      width: 100%; padding: 7px 10px; border-radius: 4px;
+      border: 1px solid var(--border); background: rgba(2, 6, 16, 0.8);
+      color: var(--text); font-size: 13px; outline: none;
+    }
+    .wiki-search-bar input:focus { border-color: var(--cyan); }
+    .wiki-cats { display: flex; flex-wrap: wrap; gap: 4px; }
+    .wiki-cats button { padding: 3px 8px; font-size: 10.5px; }
+
+    .wiki-body {
+      flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px;
+      scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+    }
+    .wiki-list { display: flex; flex-direction: column; gap: 6px; }
+    .wiki-item {
+      padding: 9px 11px; border-radius: 5px; cursor: pointer;
+      border: 1px solid var(--border-dim); background: rgba(255, 255, 255, 0.025);
+      transition: all 0.15s ease;
+    }
+    .wiki-item:hover { border-color: var(--cyan); background: rgba(0, 240, 255, 0.08); }
+    .wiki-item-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .wiki-item-title { font-weight: 700; font-size: 13px; color: #fff; }
+    .wiki-item-cat {
+      font-family: ui-monospace, monospace; font-size: 9.5px; padding: 1px 6px; border-radius: 3px;
+      background: rgba(0, 240, 255, 0.12); color: var(--cyan); text-transform: uppercase;
+    }
+    .wiki-item-desc { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    .wiki-article h2 { font-size: 17px; color: #fff; margin-bottom: 2px; font-family: Georgia, "Times New Roman", serif; }
+    .wiki-photo-wrap {
+      margin: 8px 0 10px; border-radius: 5px; overflow: hidden;
+      border: 1px solid var(--border); background: #020612;
+    }
+    .wiki-photo-wrap img { display: block; width: 100%; max-height: 205px; object-fit: cover; cursor: zoom-in; }
+    .wiki-photo-cap {
+      padding: 5px 8px; font-size: 10.5px; color: var(--muted);
+      background: rgba(2, 6, 16, 0.9); display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .wiki-photo-cap a { color: var(--cyan); text-decoration: none; font-family: ui-monospace, monospace; white-space: nowrap; }
+    .wiki-photo-cap a:hover { text-decoration: underline; }
+    .wiki-subtitle { font-size: 11.5px; color: var(--cyan); font-family: ui-monospace, monospace; margin-bottom: 10px; }
+    .wiki-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .wiki-infobox {
+      border: 1px solid var(--border); background: rgba(0, 240, 255, 0.04);
+      border-radius: 5px; padding: 9px 11px; margin-bottom: 12px; font-size: 11.5px;
+    }
+    .wiki-infobox-title {
+      font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 700;
+      color: var(--amber); text-transform: uppercase; letter-spacing: 0.08em;
+      padding-bottom: 5px; margin-bottom: 6px; border-bottom: 1px solid var(--border-dim);
+    }
+    .wiki-infobox table { width: 100%; border-collapse: collapse; }
+    .wiki-infobox td { padding: 3px 0; vertical-align: top; }
+    .wiki-infobox td:first-child { color: var(--muted); width: 42%; padding-right: 8px; }
+    .wiki-infobox td:last-child { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .wiki-section-h {
+      font-size: 12px; font-weight: 700; color: var(--amber); text-transform: uppercase;
+      letter-spacing: 0.06em; border-bottom: 1px solid var(--border-dim);
+      padding-bottom: 3px; margin: 12px 0 6px;
+    }
+    .wiki-p { font-size: 12.5px; line-height: 1.6; color: #d6e6fa; margin-bottom: 8px; }
+    .wiki-ul { padding-left: 16px; font-size: 12px; line-height: 1.55; color: #cfe0f5; margin-bottom: 8px; }
+    .wiki-ul li { margin-bottom: 4px; }
+    .wiki-link { color: var(--cyan); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font-weight: 600; }
+    .wiki-link:hover { color: var(--amber); }
+
+    .ndt-quote {
+      margin-top: 10px; padding: 8px 10px;
+      background: rgba(255, 184, 48, 0.07); border-left: 2px solid var(--amber);
+      font-size: 11.5px; line-height: 1.5; color: #dbeafe; font-style: italic;
+    }
+    .ndt-attr { display: block; margin-top: 4px; font-style: normal; font-family: ui-monospace, monospace; font-size: 10px; color: var(--amber); }
+
+    .wiki-scale-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .wiki-scale-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 5px; padding: 7px 9px;
+    }
+    .wiki-scale-k {
+      font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 2px;
+    }
+    .wiki-scale-v {
+      font-family: ui-monospace, monospace; font-size: 12px; font-weight: 600;
+      color: var(--text); font-variant-numeric: tabular-nums;
+    }
+    .wiki-deep-box {
+      margin-top: 12px; padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .wiki-deep-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .wiki-deep-link {
+      font-family: ui-monospace, monospace; font-size: 10px; color: var(--amber);
+      text-decoration: none;
+    }
+    .wiki-deep-link:hover { text-decoration: underline; }
+
+    .poi-label {
+      position: fixed; z-index: 5; pointer-events: auto; cursor: pointer;
+      transform: translate(10px, -50%);
+      background: rgba(12, 14, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 3px; padding: 2px 6px;
+      font-family: ui-monospace, monospace; font-size: 10px; color: #d8dee9; white-space: nowrap;
+    }
+    .poi-label.probe { border-color: rgba(212, 168, 83, 0.55); color: var(--amber); background: rgba(16, 14, 10, 0.88); }
+    .poi-label.planet { border-color: rgba(255, 255, 255, 0.28); color: #f8fafc; font-weight: 600; background: rgba(10, 13, 18, 0.84); }
+    .poi-label:hover { border-color: var(--amber); color: #fff; z-index: 8; }
+
+    #hover-tip {
+      position: fixed; z-index: 18; pointer-events: none; display: none;
+      transform: translate(14px, -50%);
+      background: rgba(12, 14, 18, 0.92); border: 1px solid rgba(212, 168, 83, 0.65);
+      border-radius: 4px; padding: 4px 8px;
+      font-family: ui-monospace, monospace; font-size: 11px; color: #eceff4; white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    }
+    #hover-tip strong { color: var(--amber); }
+
+    @media (max-width: 760px) {
+      .hud-top-left { width: calc(100vw - 28px); padding: 10px 12px; }
+      .wiki-drawer { top: 10px; right: 10px; left: 10px; width: auto; bottom: 112px; }
+      .sep { display: none; }
+      .hud-bottom button, .hud-bottom a.btn { min-height: 40px; padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+  <div class="scifi-overlay"></div>
+  <button id="cinema-exit">Thoát Cinema Mode (H)</button>
+
+  <div class="hud hud-top-left">
+    <div class="sys-tag" id="ui-mode-tag">HỆ MẶT TRỜI // LỊCH THIÊN VĂN J2000</div>
+    <h1>
+      <span id="ui-main-title">HỆ MẶT TRỜI 3D</span>
+      <span class="badge"><span class="dot-live"></span><span id="ui-live-txt">THỰC TẾ</span></span>
+    </h1>
+    <div class="sub">Kéo: xoay 360° · Chuột phải: Di chuyển · Cuộn: Thu phóng · Phím H: Toàn màn hình</div>
+    <div class="kv-grid">
+      <span class="kv-k" id="k-date">THỜI GIAN</span>
+      <span class="kv-v" id="ui-date">--</span>
+      <span class="kv-k" id="k-sel">ĐANG CHỌN</span>
+      <span class="kv-v amber" id="ui-selected">Mặt Trời (Sun)</span>
+      <span class="kv-k" id="k-au">KHOẢNG CÁCH TB</span>
+      <span class="kv-v" id="ui-au">0.00 AU</span>
+      <span class="kv-k" id="k-per">CHU KỲ QUỸ ĐẠO</span>
+      <span class="kv-v" id="ui-period">--</span>
+      <span class="kv-k" id="k-lon">KINH ĐỘ NHẬT TÂM λ</span>
+      <span class="kv-v cyan" id="ui-lon">--</span>
+      <span class="kv-k" id="k-perf">HIỆU NĂNG GPU</span>
+      <span class="kv-v" id="ui-perf">-- FPS</span>
+    </div>
+  </div>
+
+  <div class="epoch-banner" id="epoch-banner">
+    <div class="epoch-banner-top">
+      <span class="epoch-banner-title" id="epoch-title"></span>
+      <div style="display:flex;gap:6px;">
+        <button id="btn-epoch-live" style="padding:2px 7px;font-size:10px;">Về Hiện tại</button>
+        <button id="btn-epoch-close" aria-label="Đóng" style="padding:2px 6px;font-size:10px;">✕</button>
+      </div>
+    </div>
+    <div class="epoch-banner-text" id="epoch-text"></div>
+  </div>
+
+  <div id="poi-labels-layer"></div>
+  <div id="hover-tip"></div>
+
+  <!-- ASTRO-WIKI DRAWER -->
+  <aside class="wiki-drawer collapsed" id="wiki-drawer">
+    <button class="wiki-edge-tab" id="wiki-edge-tab" aria-label="Kéo hoặc nhấn để đóng/mở bảng Wiki" title="Nhấn hoặc kéo để đóng/mở Wiki">
+      <span class="tab-arrow">‹</span>
+      <span class="tab-text">WIKI</span>
+    </button>
+    <div class="wiki-header">
+      <div>
+        <div class="sys-tag" style="margin-bottom: 1px;">ASTRO-WIKI // HỆ MẶT TRỜI</div>
+        <div style="font-size: 13px; font-weight: 700; color: var(--amber);">Hành tinh, Sao chổi & 5 Tàu Liên Sao</div>
+      </div>
+      <div style="display: flex; gap: 6px;">
+        <button id="btn-wiki-index" style="display: none;">← Mục lục</button>
+        <button id="btn-wiki-close" aria-label="Đóng bảng Wiki">✕</button>
+      </div>
+    </div>
+    <div class="wiki-search-bar" id="wiki-search-bar">
+      <input type="text" id="wiki-search" placeholder="Tìm Mặt Trời, Trái Đất, Halley, Voyager, Pioneer..." />
+      <div class="wiki-cats" id="wiki-cats">
+        <button class="active" data-cat="all">Tất cả</button>
+        <button data-cat="planet">Hành tinh</button>
+        <button data-cat="moon">Mặt Trăng</button>
+        <button data-cat="dwarf">Hành tinh lùn</button>
+        <button data-cat="comet">Sao chổi & Tàu</button>
+      </div>
+    </div>
+    <div class="wiki-body" id="wiki-body"></div>
+  </aside>
+
+  <div class="hud hud-bottom">
+    <select id="sel-body" class="hud-select" aria-label="Chọn thiên thể">
+      <option value="sun" selected>Toàn cảnh (Mặt Trời)</option>
+      <option value="parker">↳ Tàu Parker Solar Probe</option>
+      <option value="mercury">Sao Thủy (Mercury)</option>
+      <option value="venus">Sao Kim (Venus)</option>
+      <option value="earth">Trái Đất (Earth)</option>
+      <option value="moon">↳ Mặt Trăng (Moon)</option>
+      <option value="iss">↳ Trạm Vũ trụ ISS</option>
+      <option value="hubble">↳ Kính Hubble</option>
+      <option value="jwst">↳ Kính James Webb (L2)</option>
+      <option value="bennu">Tiểu hành tinh Bennu</option>
+      <option value="mars">Sao Hỏa (Mars)</option>
+      <option value="phobos">↳ Mặt Trăng Phobos</option>
+      <option value="deimos">↳ Mặt Trăng Deimos</option>
+      <option value="ceres">Ceres (Vành đai đá)</option>
+      <option value="vesta">Tiểu hành tinh 4 Vesta</option>
+      <option value="jupiter">Sao Mộc (Jupiter)</option>
+      <option value="io">↳ Mặt Trăng Io</option>
+      <option value="europa">↳ Mặt Trăng Europa</option>
+      <option value="ganymede">↳ Mặt Trăng Ganymede</option>
+      <option value="callisto">↳ Mặt Trăng Callisto</option>
+      <option value="juno">↳ Tàu NASA Juno</option>
+      <option value="saturn">Sao Thổ (Saturn)</option>
+      <option value="enceladus">↳ Mặt Trăng Enceladus</option>
+      <option value="titan">↳ Mặt Trăng Titan</option>
+      <option value="uranus">Sao Thiên Vương</option>
+      <option value="miranda">↳ Mặt Trăng Miranda</option>
+      <option value="neptune">Sao Hải Vương</option>
+      <option value="triton">↳ Mặt Trăng Triton</option>
+      <option value="pluto">Sao Diêm Vương (Pluto)</option>
+      <option value="haumea">Hành tinh lùn Haumea</option>
+      <option value="makemake">Hành tinh lùn Makemake</option>
+      <option value="eris">Hành tinh lùn Eris</option>
+      <option value="halley">☄ Sao chổi Halley (1P)</option>
+      <option value="halebopp">☄ Sao chổi Hale-Bopp</option>
+      <option value="neowise">☄ Sao chổi NEOWISE</option>
+      <option value="comet67p">☄ Sao chổi 67P (Rosetta)</option>
+      <option value="oumuamua">☄ Khách liên sao 'Oumuamua</option>
+      <option value="voyager1">Tàu Voyager 1 (166 AU)</option>
+      <option value="voyager2">Tàu Voyager 2 (139 AU)</option>
+      <option value="pioneer10">Tàu Pioneer 10 (137 AU)</option>
+      <option value="pioneer11">Tàu Pioneer 11 (116 AU)</option>
+      <option value="newhorizons">Tàu New Horizons (62 AU)</option>
+    </select>
+    <select id="sel-speed" class="hud-select" aria-label="Tốc độ mô phỏng">
+      <option value="1" selected>Tốc độ: 1× Realtime</option>
+      <option value="60">Tốc độ: 1 Phút/s</option>
+      <option value="3600">Tốc độ: 1 Giờ/s</option>
+      <option value="86400">Tốc độ: 1 Ngày/s</option>
+      <option value="604800">Tốc độ: 1 Tuần/s</option>
+      <option value="2592000">Tốc độ: 1 Tháng/s</option>
+      <option value="31557600">Tốc độ: 1 Năm/s</option>
+      <option value="315576000">Tốc độ: 10 Năm/s</option>
+      <option value="0">Tốc độ: Tạm dừng</option>
+      <option value="custom">⚙ Tốc độ tùy ý...</option>
+    </select>
+    <select id="sel-mode" class="hud-select" aria-label="Chế độ trực quan">
+      <option value="normal" selected>Chế độ: Chuẩn (J2000)</option>
+      <option value="vortex">Chế độ: Helical Vortex 60°</option>
+      <option value="gravity">Chế độ: Không–Thời Gian (Einstein)</option>
+      <option value="spiro">Chế độ: Vũ Điệu Hoa (Trái Đất–Kim)</option>
+      <option value="light">Chế độ: Sóng Ánh Sáng (c)</option>
+      <option value="habitable">Chế độ: Vùng Sự Sống & Đường Băng</option>
+      <option value="ancient">Chế độ: Sao Cổ Đại & Bắc Đẩu</option>
+    </select>
+    <select id="sel-epoch" class="hud-select" aria-label="Cỗ máy thời gian lịch sử">
+      <option value="now" selected>Thời điểm: Hiện tại (Live)</option>
+      <option value="1610-01-07">1610: Galileo thấy 4 Mặt Trăng Sao Mộc</option>
+      <option value="1846-09-23">1846: Phát hiện Sao Hải Vương</option>
+      <option value="1930-02-18">1930: Phát hiện Sao Diêm Vương</option>
+      <option value="1969-07-20">1969: Apollo 11 đổ bộ Mặt Trăng</option>
+      <option value="1977-08-20">1977: Đại Hội Tụ 176 năm (Phóng Voyager)</option>
+      <option value="1986-02-09">1986: Sao chổi Halley cận nhật</option>
+      <option value="1990-02-14">1990: Voyager 1 chụp Pale Blue Dot</option>
+      <option value="1994-07-16">1994: Sao chổi SL9 đâm vào Sao Mộc</option>
+      <option value="2015-07-14">2015: New Horizons bay ngang Pluto</option>
+      <option value="2020-12-21">2020: Đại Giao Hội Sao Mộc – Sao Thổ</option>
+      <option value="2061-07-28">2061: Sao chổi Halley trở lại!</option>
+      <option value="custom">📅 Chọn ngày bất kỳ (YYYY-MM-DD)...</option>
+    </select>
+    <button id="btn-toggle-orbit" class="active">Quỹ đạo</button>
+    <button id="btn-measure" title="Đo khoảng cách 3D giữa 2 thiên thể (Phím D)">Đo</button>
+    <button id="btn-bright" title="Chế độ Sáng bừng soi rõ mặt tối 360° (Phím B)">Sáng</button>
+    <button id="btn-lang" title="Switch Vietnamese / English">VI</button>
+    <button id="btn-cinema" title="Ẩn toàn bộ HUD (Phím H)">Cinema</button>
+    <button id="btn-shortcuts" title="Phím tắt bàn phím (?)">?</button>
+    <button id="btn-toggle-wiki" style="display:none;" aria-expanded="false">Wiki</button>
+    <a class="btn btn-back" id="link-mw" href="milkyway.html">← Ngân Hà</a>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/DRACOLoader.js"></script>
+  <script src="probes3d.js?v=6"></script>
+  <script src="poi3d.js?v=3"></script>
+  <script src="shortcuts.js?v=3"></script>
+  <script>
+    (function () {
+      const wrap = document.getElementById('canvas-wrap');
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 3000);
+      camera.position.set(0, 52, 96);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      wrap.appendChild(renderer.domElement);
+      if (window.setupSpaceMetalEnv) window.setupSpaceMetalEnv(renderer, scene);
+
+      const texLoader = new THREE.TextureLoader();
+      const REAL_TEXTURES = new Set(['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'moon', 'ceres', 'eris', 'haumea', 'makemake']);
+      const texCache = new Map();
+      function loadPlanetTex(id) {
+        if (texCache.has(id)) return texCache.get(id);
+        const t = texLoader.load(`textures/${id}.jpg`);
+        t.encoding = THREE.sRGBEncoding;
+        t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        texCache.set(id, t);
+        return t;
+      }
+
+      // Photographic NASA 2K Base Texture + 3D BumpMap profiles for ALL moons & minor bodies (ZERO cartoon circles!)
+      const PHOTO_PROFILES = {
+        pluto:     { tex: 'makemake', color: 0xe6d4c3, bump: 0.018, rough: 0.88 },
+        vesta:     { tex: 'ceres',    color: 0xc8c2b8, bump: 0.032, rough: 0.92, rocky: true },
+        bennu:     { tex: 'mercury',  color: 0x5c6068, bump: 0.045, rough: 0.96, rocky: true },
+        phobos:    { tex: 'ceres',    color: 0x9c9288, bump: 0.038, rough: 0.94, rocky: true },
+        deimos:    { tex: 'moon',     color: 0xb2a698, bump: 0.030, rough: 0.94, rocky: true },
+        io:        { tex: 'mars',     color: 0xf5d466, bump: 0.022, rough: 0.82 },
+        europa:    { tex: 'eris',     color: 0xe8eff5, bump: 0.015, rough: 0.50 },
+        ganymede:  { tex: 'moon',     color: 0xbcb4a8, bump: 0.022, rough: 0.86 },
+        callisto:  { tex: 'mercury',  color: 0x7a7268, bump: 0.028, rough: 0.92 },
+        titan:     { tex: 'venus',    color: 0xe6ac4c, bump: 0.004, rough: 0.72 },
+        enceladus: { tex: 'eris',     color: 0xf5f9fc, bump: 0.014, rough: 0.42 },
+        miranda:   { tex: 'ceres',    color: 0xc2cbd4, bump: 0.032, rough: 0.86 },
+        triton:    { tex: 'haumea',   color: 0xdccac2, bump: 0.022, rough: 0.80 }
+      };
+
+      function makePhotoMaterial(id) {
+        if (REAL_TEXTURES.has(id)) {
+          const map = loadPlanetTex(id);
+          const isRocky = /mercury|moon|mars|ceres|eris|haumea|makemake/.test(id);
+          return new THREE.MeshStandardMaterial({
+            map,
+            bumpMap: isRocky ? map : null,
+            bumpScale: isRocky ? 0.022 : 0,
+            roughness: id === 'earth' ? 0.60 : 0.86,
+            metalness: 0.03
+          });
+        }
+        const prof = PHOTO_PROFILES[id] || { tex: 'moon', color: 0xcbd5e1, bump: 0.025, rough: 0.9 };
+        const map = loadPlanetTex(prof.tex);
+        return new THREE.MeshStandardMaterial({
+          map,
+          color: prof.color,
+          bumpMap: map,
+          bumpScale: prof.bump,
+          roughness: prof.rough,
+          metalness: 0.03
+        });
+      }
+
+      // Irregular rocky asteroid geometry (for Bennu, Vesta, Phobos, Deimos)
+      function makeRockyGeo(radius, seed) {
+        const geo = new THREE.SphereGeometry(radius, 28, 28);
+        const pos = geo.attributes.position;
+        const v = new THREE.Vector3();
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i);
+          const dir = v.clone().normalize();
+          const n = 1.0
+            + 0.14 * Math.sin(dir.x * 3.1 + seed) * Math.cos(dir.y * 2.7)
+            + 0.09 * Math.cos(dir.z * 4.3 + seed * 1.7)
+            + 0.06 * Math.sin((dir.x + dir.y + dir.z) * 6.0);
+          v.multiplyScalar(n);
+          pos.setXYZ(i, v.x, v.y, v.z);
+        }
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.045;
+      controls.enablePan = true;
+      controls.minDistance = 0.28;
+      controls.maxDistance = 600;
+
+      // Authentic single-star Solar illumination: ONLY the Sun at (0,0,0) lights the day hemisphere of every planet!
+      const ambLight = new THREE.AmbientLight(0x1b2436, 0.14);
+      scene.add(ambLight);
+      const sunLight = new THREE.PointLight(0xfff6e5, 2.75, 0, 0);
+      scene.add(sunLight);
+      let fullBrightMode = false;
+
+      function makeGlowTexture(inner, mid, outer) {
+        const c = document.createElement('canvas');
+        c.width = c.height = 128;
+        const ctx = c.getContext('2d');
+        const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+        g.addColorStop(0, inner); g.addColorStop(0.25, mid); g.addColorStop(1, outer);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      }
+
+      function makeBandedTexture(baseHex, bandColors) {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 128;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 128);
+        bandColors.forEach(([y, h, col, a]) => {
+          ctx.fillStyle = col; ctx.globalAlpha = a; ctx.fillRect(0, y * 128, 256, h * 128);
+        });
+        ctx.globalAlpha = 1;
+        return new THREE.CanvasTexture(c);
+      }
+
+      // Fresnel Atmospheric Rim Glow Shader
+      function makeAtmosphereMesh(radius, hexColor, intensity) {
+        const mat = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.FrontSide,
+          uniforms: {
+            uColor: { value: new THREE.Color(hexColor) },
+            uSunPos: { value: new THREE.Vector3(0, 0, 0) },
+            uIntensity: { value: intensity || 1.1 }
+          },
+          vertexShader: `
+            varying vec3 vNormalWorld;
+            varying vec3 vPosWorld;
+            void main() {
+              vec4 wp = modelMatrix * vec4(position, 1.0);
+              vPosWorld = wp.xyz;
+              vNormalWorld = normalize(mat3(modelMatrix) * normal);
+              gl_Position = projectionMatrix * viewMatrix * wp;
+            }
+          `,
+          fragmentShader: `
+            varying vec3 vNormalWorld;
+            varying vec3 vPosWorld;
+            uniform vec3 uColor;
+            uniform vec3 uSunPos;
+            uniform float uIntensity;
+            void main() {
+              vec3 viewDir = normalize(cameraPosition - vPosWorld);
+              vec3 sunDir = normalize(uSunPos - vPosWorld);
+              float fresnel = pow(1.0 - max(dot(vNormalWorld, viewDir), 0.0), 3.0);
+              float daySide = smoothstep(-0.35, 0.55, dot(vNormalWorld, sunDir));
+              float alpha = fresnel * (0.2 + 0.8 * daySide) * uIntensity;
+              gl_FragColor = vec4(uColor, clamp(alpha, 0.0, 0.92));
+            }
+          `
+        });
+        return new THREE.Mesh(new THREE.SphereGeometry(radius * 1.06, 28, 28), mat);
+      }
+
+      // Style 05 Harvard Spectral Background Starfield + Style 01 Tilted Milky Way Band
+      const BG_COUNT = 6500;
+      const starPos = new Float32Array(BG_COUNT * 3);
+      const starCol = new Float32Array(BG_COUNT * 3);
+      const SPEC = [new THREE.Color('#9bb8ff'), new THREE.Color('#e8f0ff'), new THREE.Color('#ffe5b4'), new THREE.Color('#ffc478'), new THREE.Color('#ff9662')];
+      for (let i = 0; i < BG_COUNT; i++) {
+        const d = 460 + Math.random() * 640;
+        const th = Math.random() * Math.PI * 2;
+        // 45% concentrated into a luminous 60-deg tilted Milky Way band across the sky!
+        const isBand = i < BG_COUNT * 0.45;
+        const ph = isBand ? (Math.PI * 0.5 + (Math.random() + Math.random() - 1.0) * 0.22) : Math.acos(2 * Math.random() - 1);
+        let x = d * Math.sin(ph) * Math.cos(th);
+        let y = d * Math.cos(ph);
+        let z = d * Math.sin(ph) * Math.sin(th);
+        if (isBand) {
+          // Tilt Milky Way band 60 deg
+          const t60 = Math.PI / 3;
+          const y2 = y * Math.cos(t60) - z * Math.sin(t60);
+          const z2 = y * Math.sin(t60) + z * Math.cos(t60);
+          y = y2; z = z2;
+        }
+        starPos[i * 3] = x; starPos[i * 3 + 1] = y; starPos[i * 3 + 2] = z;
+        const c = SPEC[i % SPEC.length];
+        starCol[i * 3] = c.r; starCol[i * 3 + 1] = c.g; starCol[i * 3 + 2] = c.b;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+      const bgStars = new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 1.25, vertexColors: true, transparent: true, opacity: 0.78 }));
+      scene.add(bgStars);
+
+      // Solar System Root Group (moves in Helical Vortex mode!)
+      const systemGroup = new THREE.Group();
+      scene.add(systemGroup);
+
+      // Ecliptic Polar Grid (hidden in Helical Vortex mode)
+      const gridGroup = new THREE.Group();
+      [15, 30, 45, 65, 85].forEach(r => {
+        const pts = [];
+        for (let i = 0; i <= 128; i++) {
+          const a = (i / 128) * Math.PI * 2;
+          pts.push(new THREE.Vector3(Math.cos(a) * r, -0.35, Math.sin(a) * r));
+        }
+        gridGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(pts),
+          new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.045 })
+        ));
+      });
+      systemGroup.add(gridGroup);
+
+      // High-Res 2K NASA/SSS Photosphere Texture + Crisp Animated Granulation & Limb-Darkening Shader
+      const sunTex = texLoader.load('textures/sun.jpg');
+      sunTex.wrapS = THREE.RepeatWrapping;
+      sunTex.wrapT = THREE.ClampToEdgeWrapping;
+      sunTex.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+
+      const sunMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uSunTex: { value: sunTex }
+        },
+        vertexShader: `
+          varying vec3 vPos;
+          varying vec3 vNormal;
+          varying vec3 vViewDir;
+          varying vec2 vUv;
+          void main() {
+            vPos = position;
+            vUv = uv;
+            vNormal = normalize(normalMatrix * normal);
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            vViewDir = normalize(-mvPos.xyz);
+            gl_Position = projectionMatrix * mvPos;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vPos;
+          varying vec3 vNormal;
+          varying vec3 vViewDir;
+          varying vec2 vUv;
+          uniform float uTime;
+          uniform sampler2D uSunTex;
+
+          float hash(vec3 p) {
+            p = fract(p * 0.3183099 + 0.1);
+            p *= 17.0;
+            return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+          }
+          float noise(vec3 x) {
+            vec3 i = floor(x), f = fract(x);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(mix(hash(i+vec3(0,0,0)), hash(i+vec3(1,0,0)), f.x),
+                           mix(hash(i+vec3(0,1,0)), hash(i+vec3(1,1,0)), f.x), f.y),
+                       mix(mix(hash(i+vec3(0,0,1)), hash(i+vec3(1,0,1)), f.x),
+                           mix(hash(i+vec3(0,1,1)), hash(i+vec3(1,1,1)), f.x), f.y), f.z);
+          }
+          float fbm(vec3 p) {
+            float v = 0.0, a = 0.5;
+            for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.07; a *= 0.5; }
+            return v;
+          }
+          void main() {
+            vec3 nPos = normalize(vPos);
+            // Subtle plasma convection warp on 2K photosphere UVs (keeps 2K texture razor-sharp)
+            float wx = (noise(nPos * 16.0 + vec3(uTime * 0.14, 0.0, 0.0)) - 0.5) * 0.0055;
+            float wy = (noise(nPos * 16.0 - vec3(0.0, uTime * 0.12, uTime * 0.08)) - 0.5) * 0.0045;
+            vec2 uv1 = vec2(vUv.x + uTime * 0.0025 + wx, clamp(vUv.y + wy, 0.002, 0.998));
+
+            // Sample real 2K solar photosphere & linearize for crisp sunspot/plage contrast
+            vec3 texCol = pow(texture2D(uSunTex, uv1).rgb, vec3(2.2));
+
+            // Multi-scale crisp micro-granulation (visible even when zoomed right next to Parker Probe!)
+            float gMed  = fbm(nPos * 26.0 + vec3(uTime * 0.09, -uTime * 0.07, uTime * 0.06));
+            float gFine = noise(nPos * 78.0 - vec3(uTime * 0.18, uTime * 0.14, -uTime * 0.11));
+            float gMicro = noise(nPos * 155.0 + vec3(uTime * 0.22));
+            float granules = (gMed * 0.50 + gFine * 0.34 + gMicro * 0.16) - 0.5;
+
+            // Sharpen contrast around active regions & intergranular dark lanes
+            vec3 col = texCol * (1.28 + granules * 0.52);
+            float lum = dot(col, vec3(0.299, 0.587, 0.114));
+            col = mix(col * vec3(0.92, 0.42, 0.10), col * vec3(1.18, 1.04, 0.84), smoothstep(0.18, 0.82, lum));
+
+            // Authentic NASA SDO Limb Darkening + crisp fiery chromospheric rim
+            float ndotv = max(dot(normalize(vNormal), normalize(vViewDir)), 0.0);
+            float limbDark = mix(0.46, 1.12, pow(ndotv, 0.48));
+            vec3 limbTint = mix(vec3(1.0, 0.36, 0.06), vec3(1.0, 0.96, 0.86), pow(ndotv, 0.38));
+            col *= limbDark * limbTint;
+
+            // Thin bright chromosphere edge glow
+            float chromo = pow(1.0 - ndotv, 4.2);
+            col += vec3(1.0, 0.48, 0.08) * chromo * 0.95;
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(3.6, 96, 96), sunMat);
+      sunMesh.userData.bodyId = 'sun';
+      systemGroup.add(sunMesh);
+
+      const sunCorona = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: makeGlowTexture('rgba(255,248,210,0.95)', 'rgba(255,165,45,0.42)', 'rgba(0,0,0,0)'),
+        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      sunCorona.scale.set(18, 18, 1);
+      systemGroup.add(sunCorona);
+
+      // Saturn Ring Custom Shader (with realistic Cassini Division & Encke Gap!)
+      function makeSaturnRing(innerR, outerR) {
+        const mat = new THREE.ShaderMaterial({
+          transparent: true,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          uniforms: { uInner: { value: innerR }, uOuter: { value: outerR } },
+          vertexShader: `
+            varying vec3 vLocal;
+            void main() {
+              vLocal = position;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            varying vec3 vLocal;
+            uniform float uInner;
+            uniform float uOuter;
+            void main() {
+              float r = length(vLocal.xy);
+              float t = (r - uInner) / (uOuter - uInner);
+              if (t < 0.0 || t > 1.0) discard;
+              // Cassini Division (~0.62 to 0.69) + Encke Gap (~0.88)
+              float cassini = 1.0 - smoothstep(0.61, 0.63, t) * (1.0 - smoothstep(0.68, 0.70, t));
+              float encke = 1.0 - smoothstep(0.87, 0.88, t) * (1.0 - smoothstep(0.89, 0.90, t));
+              float bands = 0.65 + 0.35 * sin(t * 90.0) * 0.4 + 0.25 * cos(t * 32.0);
+              vec3 col = mix(vec3(0.68, 0.58, 0.44), vec3(0.92, 0.85, 0.70), bands);
+              float alpha = smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.93, 1.0, t)) * cassini * encke * (0.45 + 0.42 * bands);
+              gl_FragColor = vec4(col, alpha);
+            }
+          `
+        });
+        const mesh = new THREE.Mesh(new THREE.RingGeometry(innerR, outerR, 72), mat);
+        mesh.rotation.x = Math.PI / 2;
+        return mesh;
+      }
+
+      // Real NASA JPL J2000 Orbital Elements + Real Sidereal Rotation Periods (rotHours; negative = retrograde!)
+      // Realistic NASA 2K Earth Day + Black Marble Night City Lights + Golden Twilight Terminator Shader!
+      const earthNightTex = loadPlanetTex('earth_night');
+      const earthShaderMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uDayTex:     { value: loadPlanetTex('earth') },
+          uNightTex:   { value: earthNightTex },
+          uSunPos:     { value: new THREE.Vector3(0, 0, 0) },
+          uFullBright: { value: 0.0 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vWorldNormal;
+          varying vec3 vWorldPos;
+          void main() {
+            vUv = uv;
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            vWorldNormal = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uDayTex;
+          uniform sampler2D uNightTex;
+          uniform vec3 uSunPos;
+          uniform float uFullBright;
+          varying vec2 vUv;
+          varying vec3 vWorldNormal;
+          varying vec3 vWorldPos;
+          void main() {
+            vec3 N = normalize(vWorldNormal);
+            vec3 L = normalize(uSunPos - vWorldPos);
+            vec3 V = normalize(cameraPosition - vWorldPos);
+            float ndotl = dot(N, L);
+
+            vec3 dayCol = pow(texture2D(uDayTex, vUv).rgb, vec3(2.2));
+            vec3 nightCol = pow(texture2D(uNightTex, vUv).rgb, vec3(2.0));
+
+            // Crisp sunlit day hemisphere + subtle ocean specular gleam
+            float diff = smoothstep(-0.08, 0.18, ndotl) * max(ndotl, 0.0);
+            vec3 H = normalize(L + V);
+            float oceanMask = smoothstep(0.06, 0.22, dayCol.b - max(dayCol.r, dayCol.g) * 0.72);
+            float spec = pow(max(dot(N, H), 0.0), 32.0) * oceanMask * smoothstep(0.0, 0.25, ndotl) * 0.42;
+
+            // Warm golden-amber twilight band right along the day/night terminator
+            float twilight = exp(-pow((ndotl + 0.01) * 9.0, 2.0));
+            vec3 twilightCol = vec3(1.0, 0.42, 0.14) * twilight * 0.22;
+
+            // NASA Black Marble city lights glow ONLY on the dark night hemisphere!
+            float nightMask = smoothstep(0.06, -0.18, ndotl);
+            vec3 cityGlow = nightCol * vec3(1.65, 1.18, 0.65) * nightMask * 1.85;
+
+            // Combine in linear space, then encode back to sRGB (ShaderMaterial does NOT auto-encode sRGB in r147!)
+            vec3 realistic = dayCol * (diff * 1.85 + 0.014) + vec3(1.0, 0.96, 0.88) * spec + twilightCol + cityGlow;
+            vec3 brightCol = dayCol * 1.35 + vec3(1.0, 0.96, 0.88) * spec * 0.45;
+            vec3 finalLin = mix(realistic, brightCol, uFullBright);
+            // Soft filmic shoulder + sRGB gamma output so sunlit Earth is bright & vibrant!
+            vec3 mapped = finalLin / (finalLin + vec3(0.45)) * 1.42;
+            gl_FragColor = vec4(pow(clamp(mapped, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
+          }
+        `
+      });
+
+      const BODIES_CFG = [
+        { id: 'mercury', name: 'Sao Thủy (Mercury)', au: 0.387, orbitR: 7.5,  rad: 0.42, periodDays: 87.969,   rotHours: 1407.6,  L0: 252.25, ecc: 0.2056, inclDeg: 7.00,  nodeDeg: 48.33,  periDeg: 77.46,  color: '#9ca3af', trailCol: '#9ca3af', tilt: 0.03 },
+        { id: 'venus',   name: 'Sao Kim (Venus)',    au: 0.723, orbitR: 11.0, rad: 0.72, periodDays: 224.701,  rotHours: -5832.5, L0: 181.98, ecc: 0.0068, inclDeg: 3.39,  nodeDeg: 76.68,  periDeg: 131.53, color: '#e2b976', trailCol: '#f5cb7a', tilt: 177.4, atmo: '#ffcf80' },
+        { id: 'earth',   name: 'Trái Đất (Earth)',   au: 1.000, orbitR: 15.5, rad: 0.78, periodDays: 365.256,  rotHours: 23.9345, L0: 100.46, ecc: 0.0167, inclDeg: 0.00,  nodeDeg: 0.00,   periDeg: 102.94, color: '#2b7de9', trailCol: '#38bdf8', tilt: 23.44, hasMoon: true, atmo: '#4cc9ff' },
+        { id: 'mars',    name: 'Sao Hỏa (Mars)',     au: 1.524, orbitR: 20.5, rad: 0.56, periodDays: 686.980,  rotHours: 24.6229, L0: 355.45, ecc: 0.0934, inclDeg: 1.85,  nodeDeg: 49.58,  periDeg: 336.04, color: '#df6042', trailCol: '#f97316', tilt: 25.19, atmo: '#ff8a5b' },
+        { id: 'ceres',   name: 'Ceres (Hành tinh lùn)', au: 2.767, orbitR: 25.6, rad: 0.32, periodDays: 1681.6, rotHours: 9.074,   L0: 95.99,  ecc: 0.0758, inclDeg: 10.59, nodeDeg: 80.33,  periDeg: 153.9,  color: '#a8a29e', tilt: 4.0, isSpecial: true },
+        { id: 'jupiter', name: 'Sao Mộc (Jupiter)',  au: 5.204, orbitR: 31.5, rad: 2.15, periodDays: 4332.59,  rotHours: 9.925,   L0: 34.40,  ecc: 0.0489, inclDeg: 1.30,  nodeDeg: 100.56, periDeg: 14.75,  color: '#d4a373', trailCol: '#eab676', tilt: 3.13, atmo: '#ffd6a5', bands: [[0.2,0.1,'#a47148',0.6],[0.45,0.14,'#e9d8a6',0.5],[0.7,0.1,'#9c6644',0.6]] },
+        { id: 'saturn',  name: 'Sao Thổ (Saturn)',   au: 9.582, orbitR: 43.0, rad: 1.80, periodDays: 10759.22, rotHours: 10.656,  L0: 49.94,  ecc: 0.0565, inclDeg: 2.49,  nodeDeg: 113.72, periDeg: 92.43,  color: '#e9d8a6', trailCol: '#fde68a', tilt: 26.73, hasRing: true, atmo: '#f3e2b3', bands: [[0.3,0.12,'#c9b17b',0.45],[0.6,0.1,'#b09662',0.4]] },
+        { id: 'uranus',  name: 'Sao Thiên Vương',    au: 19.20, orbitR: 54.0, rad: 1.15, periodDays: 30688.5,  rotHours: -17.24,  L0: 313.23, ecc: 0.0457, inclDeg: 0.77,  nodeDeg: 74.23,  periDeg: 170.96, color: '#67e8f9', trailCol: '#67e8f9', tilt: 97.77, atmo: '#a5f3fc' },
+        { id: 'neptune', name: 'Sao Hải Vương',      au: 30.05, orbitR: 64.0, rad: 1.12, periodDays: 60182.0,  rotHours: 16.11,   L0: 304.88, ecc: 0.0113, inclDeg: 1.77,  nodeDeg: 131.72, periDeg: 44.97,  color: '#3b82f6', trailCol: '#60a5fa', tilt: 28.32, atmo: '#60a5fa' },
+        { id: 'bennu',   name: 'Tiểu hành tinh Bennu', au: 1.126, orbitR: 17.5, ecc: 0.204, inclDeg: 6.03, nodeDeg: 2.06,   periDeg: 68.3,   rad: 0.20, periodDays: 436.6,  rotHours: 4.296,   L0: 145.0, color: '#64748b', isSpecial: true },
+        { id: 'vesta',   name: 'Tiểu hành tinh 4 Vesta', au: 2.362, orbitR: 24.1, ecc: 0.089, inclDeg: 7.14, nodeDeg: 103.85, periDeg: 254.9,  rad: 0.28, periodDays: 1325.7, rotHours: 5.342,   L0: 210.0, color: '#cbd5e1', isSpecial: true },
+        { id: 'pluto',   name: 'Sao Diêm Vương (Pluto)', au: 39.48, orbitR: 74.0, ecc: 0.2488, inclDeg: 17.16, nodeDeg: 110.30, periDeg: 224.07, rad: 0.36, periodDays: 90560, rotHours: -153.29, L0: 238.93, color: '#d6c3b3', isSpecial: true },
+        { id: 'haumea',  name: 'Hành tinh lùn Haumea',   au: 43.13, orbitR: 78.0, ecc: 0.191, inclDeg: 28.19, nodeDeg: 121.9,  periDeg: 1.5,    rad: 0.32, periodDays: 103774, rotHours: 3.915,   L0: 198.0, color: '#e2e8f0', isHaumea: true, isSpecial: true },
+        { id: 'makemake',name: 'Hành tinh lùn Makemake', au: 45.43, orbitR: 81.0, ecc: 0.161, inclDeg: 28.98, nodeDeg: 79.38,  periDeg: 14.3,   rad: 0.32, periodDays: 111845, rotHours: 22.83,   L0: 162.0, color: '#d6a288', isSpecial: true },
+        { id: 'eris',    name: 'Eris (Hành tinh lùn)',   au: 67.86, orbitR: 85.0, ecc: 0.436, inclDeg: 44.04, nodeDeg: 35.95,  periDeg: 187.4,  rad: 0.36, periodDays: 204199, rotHours: 25.9,    L0: 205.9, color: '#e2e8f0', isSpecial: true },
+        // Halley 1P: TRUE retrograde inclination 162.26°, last perihelion Feb 9, 1986 (M0 = +66.4° at J2000), next perihelion Jul 28, 2061!
+        { id: 'halley',  name: 'Sao chổi Halley (1P)',   au: 17.83, orbitR: 42.0, ecc: 0.84,  inclDeg: 162.26, nodeDeg: 58.42, periDeg: 170.0,  rad: 0.28, periodDays: 27510,  rotHours: 52.8,    L0: 236.4, color: '#9cc5e8', isComet: true, isSpecial: true },
+        { id: 'halebopp',name: 'Sao chổi Hale-Bopp',     au: 42.0,  orbitR: 54.0, ecc: 0.78,  inclDeg: 89.4,   nodeDeg: 282.5, periDeg: 53.1,   rad: 0.30, periodDays: 42000,  rotHours: 11.46,   L0: 62.0,  color: '#cbdcf2', isComet: true, isSpecial: true },
+        { id: 'neowise', name: 'Sao chổi NEOWISE',       au: 32.0,  orbitR: 48.0, ecc: 0.76,  inclDeg: 128.9,  nodeDeg: 61.0,  periDeg: 98.3,   rad: 0.26, periodDays: 36000,  rotHours: 7.58,    L0: 320.0, color: '#b4d2f0', isComet: true, isSpecial: true },
+        { id: 'comet67p',name: 'Sao chổi 67P (Rosetta)', au: 3.46,  orbitR: 28.0, ecc: 0.641, inclDeg: 7.04,   nodeDeg: 50.15, periDeg: 62.9,   rad: 0.22, periodDays: 2352,   rotHours: 12.4,    L0: 18.0,  color: '#a3bfd8', isComet: true, isSpecial: true },
+        { id: 'oumuamua',name: "Khách liên sao 'Oumuamua", au: 48.0, orbitR: 60.0, ecc: 0.82, inclDeg: 122.7,  nodeDeg: 24.6,  periDeg: 266.3,  rad: 0.28, periodDays: 18000,  rotHours: 7.3,     L0: 300.0, color: '#c4836e', isOumuamua: true, isSpecial: true },
+        { id: 'parker',  name: 'Tàu Parker Solar Probe', au: 0.05,  orbitR: 6.3,  ecc: 0.34,  inclDeg: 3.4,    nodeDeg: 18.0,  periDeg: 45.0,   rad: 0.35, periodDays: 88.0,   L0: 42.0,  launchYr: 2018.61, color: '#d4a853', isParker: true, isSpecial: true },
+        // 5 Interstellar Probes with real launch year, 2026 AU, AU/year escape rate & unit departure vector!
+        { id: 'voyager1',    name: 'Voyager 1',    au: 166, au2026: 166, auPerYr: 3.57, launchYr: 1977.7, dir: [ 0.69,  0.34, -0.63], rad: 0.36, periodDays: 0, color: '#ffb830', isProbe: true, isSpecial: true },
+        { id: 'voyager2',    name: 'Voyager 2',    au: 139, au2026: 139, auPerYr: 3.24, launchYr: 1977.6, dir: [ 0.48, -0.56, -0.67], rad: 0.34, periodDays: 0, color: '#38f294', isProbe: true, isSpecial: true },
+        { id: 'pioneer10',   name: 'Pioneer 10',   au: 137, au2026: 137, auPerYr: 2.51, launchYr: 1972.2, dir: [-0.87, -0.12,  0.47], rad: 0.32, periodDays: 0, color: '#38bdf8', isProbe: true, isSpecial: true },
+        { id: 'pioneer11',   name: 'Pioneer 11',   au: 116, au2026: 116, auPerYr: 2.36, launchYr: 1973.3, dir: [ 0.84,  0.19, -0.50], rad: 0.32, periodDays: 0, color: '#f472b6', isProbe: true, isSpecial: true },
+        { id: 'newhorizons', name: 'New Horizons', au:  62, au2026:  62, auPerYr: 2.90, launchYr: 2006.1, dir: [ 0.88, -0.16, -0.44], rad: 0.30, periodDays: 0, color: '#c084fc', isProbe: true, isSpecial: true }
+      ];
+
+      const bodies = [{ id: 'sun', name: 'Mặt Trời (Sun)', au: 0, periodDays: 0, mesh: sunMesh, trailCol: '#ffb830', lonDeg: 0 }];
+      const clickableMeshes = [sunMesh];
+      const orbitLines = [];
+      const atmoMeshes = [];
+      const poiLayer = document.getElementById('poi-labels-layer');
+      const labelNodes = [];
+
+      // Full 3D Keplerian Orbital Mechanics: Mean Longitude L -> Mean Anomaly M = L - varpi -> Kepler E -> 3D (omega, i, Omega)
+      function computeOrbitPoint(cfg, meanLonRad) {
+        const e = cfg.ecc || 0, a = cfg.orbitR, b = a * Math.sqrt(1 - e * e);
+        const periRad = THREE.MathUtils.degToRad(cfg.periDeg || 0);
+        const nodeRad = THREE.MathUtils.degToRad(cfg.nodeDeg || 0);
+        const incRad  = THREE.MathUtils.degToRad(cfg.inclDeg || 0);
+        const argPeri = periRad - nodeRad; // ω = ϖ - Ω
+
+        const M = meanLonRad - periRad;
+        let E = M;
+        if (e > 0.001) {
+          for (let it = 0; it < 5; it++) {
+            E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+          }
+        }
+        // Position in orbital plane (perihelion along +xOrb)
+        const xOrb = a * (Math.cos(E) - e);
+        const yOrb = b * Math.sin(E);
+
+        // Rotate by argument of perihelion (ω), inclination (i), and ascending node (Ω) into Heliocentric Ecliptic J2000 (Y = North)
+        const cW = Math.cos(argPeri), sW = Math.sin(argPeri);
+        const cO = Math.cos(nodeRad), sO = Math.sin(nodeRad);
+        const cI = Math.cos(incRad),  sI = Math.sin(incRad);
+
+        const xEcl = (cO * cW - sO * sW * cI) * xOrb + (-cO * sW - sO * cW * cI) * yOrb;
+        const yEcl = (sO * cW + cO * sW * cI) * xOrb + (-sO * sW + cO * cW * cI) * yOrb;
+        const zEcl = (sW * sI) * xOrb + (cW * sI) * yOrb;
+        return new THREE.Vector3(xEcl, zEcl, -yEcl);
+      }
+
+      const COMET_PARTICLE_TEX = makeGlowTexture('rgba(255,255,255,0.95)', 'rgba(200,225,255,0.38)', 'rgba(0,0,0,0)');
+
+      // Realistic Dual-Tail Particle Comet (Accurate Textured Charcoal-Ice Nucleus + Active Jets + Coma + Ion & Dust Tails)
+      function buildRealisticComet(id) {
+        const g = new THREE.Group();
+        const rockTex = loadPlanetTex(id === 'comet67p' ? 'mercury' : 'moon');
+        const nucMat = new THREE.MeshStandardMaterial({
+          map: rockTex,
+          bumpMap: rockTex,
+          bumpScale: 0.042,
+          color: id === 'halebopp' ? 0x525864 : 0x3a3f4a, // Real comet nuclei are dark charcoal-slate (~4% albedo)
+          roughness: 0.96,
+          metalness: 0.04,
+          emissive: 0x161b24,
+          emissiveIntensity: 0.35
+        });
+
+        const nucGroup = new THREE.Group();
+        if (id === 'comet67p') {
+          // Iconic Rosetta 67P bilobed "rubber duck" contact-binary nucleus (body lobe + neck + head lobe)
+          const bigLobe = new THREE.Mesh(makeRockyGeo(0.20, 67.1), nucMat);
+          bigLobe.scale.set(1.22, 0.88, 0.95);
+          bigLobe.position.set(-0.12, -0.02, 0);
+          nucGroup.add(bigLobe);
+
+          const neck = new THREE.Mesh(makeRockyGeo(0.10, 67.2), nucMat);
+          neck.scale.set(1.15, 0.72, 0.76);
+          neck.position.set(0.04, 0.01, 0);
+          nucGroup.add(neck);
+
+          const smallLobe = new THREE.Mesh(makeRockyGeo(0.14, 67.3), nucMat);
+          smallLobe.scale.set(1.05, 0.86, 0.92);
+          smallLobe.position.set(0.16, 0.05, 0.02);
+          nucGroup.add(smallLobe);
+        } else if (id === 'halley') {
+          // ESA Giotto Halley 1P elongated peanut/potato nucleus (15 x 8 km proportion)
+          const mainNuc = new THREE.Mesh(makeRockyGeo(0.21, 1.0), nucMat);
+          mainNuc.scale.set(1.75, 0.86, 0.92);
+          nucGroup.add(mainNuc);
+          const ridge = new THREE.Mesh(makeRockyGeo(0.13, 1.5), nucMat);
+          ridge.position.set(0.14, 0.03, 0.04);
+          nucGroup.add(ridge);
+        } else if (id === 'halebopp') {
+          // Massive Hale-Bopp nucleus (~60 km — much larger rugged icy-carbon spheroid)
+          const bigNuc = new THREE.Mesh(makeRockyGeo(0.28, 1997.0), nucMat);
+          bigNuc.scale.set(1.18, 0.96, 1.06);
+          nucGroup.add(bigNuc);
+        } else {
+          // NEOWISE rugged asymmetric rocky-ice core
+          const neoNuc = new THREE.Mesh(makeRockyGeo(0.20, 2020.0), nucMat);
+          neoNuc.scale.set(1.38, 0.84, 0.96);
+          nucGroup.add(neoNuc);
+        }
+        g.add(nucGroup);
+        g.userData.nucGroup = nucGroup;
+
+        // Subtle sunlit active sublimation vapor jets erupting from nucleus surface
+        const jetMat = new THREE.SpriteMaterial({
+          map: makeGlowTexture('rgba(225,244,255,0.65)', 'rgba(138,186,232,0.22)', 'rgba(0,0,0,0)'),
+          transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        for (let j = 0; j < 2; j++) {
+          const jet = new THREE.Sprite(jetMat);
+          jet.position.set(j === 0 ? 0.14 : -0.10, j === 0 ? 0.10 : -0.09, -0.14);
+          jet.scale.set(0.55, 0.55, 1);
+          nucGroup.add(jet);
+        }
+
+        // Translucent glowing coma envelope (keeps detailed charcoal 3D nucleus clearly visible on close-up!)
+        const coma1 = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: makeGlowTexture('rgba(220,240,255,0.42)', 'rgba(138,186,232,0.24)', 'rgba(0,0,0,0)'),
+          transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        coma1.scale.set(2.1, 2.1, 1);
+        g.add(coma1);
+
+        const tailGroup = new THREE.Group();
+        g.add(tailGroup);
+
+        // 1. Straight Blue-Cyan Ion Tail (Solar wind plasma streaming directly away from Sun along +Z)
+        const ionCount = 260;
+        const ionPos = new Float32Array(ionCount * 3);
+        const ionCol = new Float32Array(ionCount * 3);
+        const tailScale = id === 'halebopp' ? 1.35 : (id === 'halley' ? 1.15 : 0.85);
+        for (let i = 0; i < ionCount; i++) {
+          const t = Math.pow(Math.random(), 0.85);
+          const z = t * 11.5 * tailScale;
+          const spread = 0.14 + t * 0.65;
+          ionPos[i * 3]     = (Math.random() - 0.5) * spread;
+          ionPos[i * 3 + 1] = (Math.random() - 0.5) * spread;
+          ionPos[i * 3 + 2] = z;
+          const fade = Math.pow(1.0 - t, 1.35);
+          ionCol[i * 3] = 0.52 * fade; ionCol[i * 3 + 1] = 0.78 * fade; ionCol[i * 3 + 2] = 1.0 * fade;
+        }
+        const ionGeo = new THREE.BufferGeometry();
+        ionGeo.setAttribute('position', new THREE.BufferAttribute(ionPos, 3));
+        ionGeo.setAttribute('color', new THREE.BufferAttribute(ionCol, 3));
+        tailGroup.add(new THREE.Points(ionGeo, new THREE.PointsMaterial({
+          size: 0.42, map: COMET_PARTICLE_TEX, vertexColors: true, transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false
+        })));
+
+        // 2. Broader Curved Warm Ivory-Gold Dust Tail (fanning gently to the side of the ion tail)
+        const dustCount = 320;
+        const dustPos = new Float32Array(dustCount * 3);
+        const dustCol = new Float32Array(dustCount * 3);
+        for (let i = 0; i < dustCount; i++) {
+          const t = Math.pow(Math.random(), 0.9);
+          const z = t * 8.5 * tailScale;
+          const curveX = t * t * 3.1 * tailScale;
+          const spread = 0.2 + t * 1.45;
+          dustPos[i * 3]     = curveX + (Math.random() - 0.5) * spread;
+          dustPos[i * 3 + 1] = (Math.random() - 0.5) * (0.18 + t * 0.75);
+          dustPos[i * 3 + 2] = z;
+          const fade = Math.pow(1.0 - t, 1.45);
+          dustCol[i * 3] = 0.96 * fade; dustCol[i * 3 + 1] = 0.86 * fade; dustCol[i * 3 + 2] = 0.68 * fade;
+        }
+        const dustGeo = new THREE.BufferGeometry();
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+        dustGeo.setAttribute('color', new THREE.BufferAttribute(dustCol, 3));
+        tailGroup.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({
+          size: 0.55, map: COMET_PARTICLE_TEX, vertexColors: true, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending, depthWrite: false
+        })));
+
+        // Hit sphere for easy clicking
+        const hit = new THREE.Mesh(new THREE.SphereGeometry(0.9, 8, 8), new THREE.MeshBasicMaterial({ visible: false }));
+        g.add(hit);
+        g.traverse(o => { if (o.isMesh || o.isSprite) o.userData.bodyId = id; });
+        return { mesh: g, tailMesh: tailGroup };
+      }
+
+      BODIES_CFG.forEach(p => {
+        if (!p.fixedPos && !p.isProbe) {
+          const pts = [];
+          for (let i = 0; i <= 160; i++) pts.push(computeOrbitPoint(p, (i / 160) * Math.PI * 2));
+          const ol = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(pts),
+            new THREE.LineBasicMaterial({
+              color: p.isComet ? 0x8ab0d4 : (p.isSpecial ? 0xd4a853 : 0xffffff),
+              transparent: true, opacity: p.isComet ? 0.32 : (p.isSpecial ? 0.22 : 0.12)
+            })
+          );
+          ol.userData.bodyId = p.id;
+          ol.userData.baseColor = ol.material.color.getHex();
+          ol.userData.baseOpacity = ol.material.opacity;
+          systemGroup.add(ol);
+          orbitLines.push(ol);
+        }
+
+        let mesh, tailMesh = null, probeDirVec = null, probeLine = null;
+        if (p.isProbe) {
+          mesh = window.createSpacecraftModel(p.id, 1.35);
+          probeDirVec = new THREE.Vector3(...p.dir).normalize();
+          const initR = 38 + p.au2026 * 0.32;
+          mesh.position.copy(probeDirVec).multiplyScalar(initR);
+          const toSun = probeDirVec.clone().negate();
+          mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), toSun);
+        } else if (p.isParker) {
+          mesh = window.createSpacecraftModel('parker', 0.45);
+        } else if (p.isComet) {
+          const built = buildRealisticComet(p.id);
+          mesh = built.mesh;
+          tailMesh = built.tailMesh;
+        } else {
+          const isRockyAst = PHOTO_PROFILES[p.id] && PHOTO_PROFILES[p.id].rocky;
+          const bodyGeo = isRockyAst ? makeRockyGeo(p.rad, p.orbitR) : new THREE.SphereGeometry(p.rad, 48, 48);
+          mesh = new THREE.Mesh(bodyGeo, p.id === 'earth' ? earthShaderMat : makePhotoMaterial(p.id));
+          if (p.id === 'earth') {
+            // Subtle floating 3D cloud layer rotating independently above Earth!
+            const cloudTex = texLoader.load('textures/earth_clouds.jpg');
+            const clouds = new THREE.Mesh(
+              new THREE.SphereGeometry(p.rad * 1.015, 48, 48),
+              new THREE.MeshStandardMaterial({ alphaMap: cloudTex, color: 0xffffff, transparent: true, opacity: 0.78, depthWrite: false, roughness: 0.9 })
+            );
+            clouds.userData.bodyId = 'earth';
+            clouds.userData.isPlanetDecor = true;
+            mesh.add(clouds);
+          }
+          if (p.isHaumea) mesh.scale.set(1.6, 0.82, 1.05); // Iconic rugby-ball fast-spinning Haumea!
+          if (p.isOumuamua) mesh.scale.set(3.2, 0.45, 0.55); // Iconic cigar-shaped interstellar visitor!
+          if (p.id === 'earth') {
+            // Keep Earth's 23.44° axis fixed toward Polaris (R_x(-23.44°) * R_y(spin)) => TRUE 4 Seasons (Arctic night on Dec 21, Midnight Sun on Jun 21!)
+            mesh.rotation.order = 'XYZ';
+            mesh.rotation.x = THREE.MathUtils.degToRad(-23.44);
+            mesh.rotation.z = 0;
+          } else {
+            mesh.rotation.z = THREE.MathUtils.degToRad(p.tilt || 0);
+          }
+          mesh.userData.bodyId = p.id;
+          if (p.fixedPos) mesh.position.set(...p.fixedPos);
+          if (p.isHaumea) {
+            const hRing = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.76, 32), new THREE.MeshBasicMaterial({ color: 0xcbd5e1, side: THREE.DoubleSide, transparent: true, opacity: 0.45 }));
+            hRing.rotation.x = Math.PI / 2;
+            hRing.userData.isPlanetDecor = true;
+            mesh.add(hRing);
+          }
+        }
+        systemGroup.add(mesh);
+        clickableMeshes.push(mesh);
+
+        if (p.atmo) {
+          const atmo = makeAtmosphereMesh(p.rad, p.atmo, 1.15);
+          atmo.userData.isPlanetDecor = true;
+          mesh.add(atmo);
+          atmoMeshes.push(atmo);
+        }
+
+        if (p.hasRing) {
+          const sRing = makeSaturnRing(p.rad * 1.32, p.rad * 2.35);
+          sRing.userData.isPlanetDecor = true;
+          mesh.add(sRing);
+        }
+
+        // Non-rotating orbital anchor for moons & satellites (prevents planet's visual spin from dragging ISS/Hubble/Moons!)
+        let orbitAnchor = null;
+        if (p.hasMoon || ['mars', 'jupiter', 'saturn', 'uranus', 'neptune'].includes(p.id)) {
+          orbitAnchor = new THREE.Group();
+          systemGroup.add(orbitAnchor);
+        }
+
+        let moonMesh = null;
+        if (p.hasMoon) {
+          moonMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(0.21, 32, 32),
+            new THREE.MeshStandardMaterial({ map: loadPlanetTex('moon'), roughness: 0.92, metalness: 0.02 })
+          );
+          moonMesh.userData.bodyId = 'moon';
+          orbitAnchor.add(moonMesh);
+          clickableMeshes.push(moonMesh);
+          bodies.push({ id: 'moon', name: 'Mặt Trăng (Moon)', au: 1.00, periodDays: 27.321, rad: 0.21, mesh: moonMesh, orbitParentR: 1.65, childInclDeg: 5.14, lonDeg: 0, isChild: true, parentId: 'earth' });
+
+          // ISS: Low Earth Orbit (cleanly outside Earth's 0.78 surface & atmosphere, 51.6° inclination, 92.9 min = 15.5 orbits/day!)
+          const issMesh = window.createSpacecraftModel('iss', 0.16);
+          issMesh.userData.bodyId = 'iss';
+          orbitAnchor.add(issMesh); clickableMeshes.push(issMesh);
+          bodies.push({ id: 'iss', name: 'Trạm Vũ trụ Quốc tế (ISS)', au: 1.00, periodDays: 0.0645, rad: 0.16, mesh: issMesh, orbitParentR: 1.04, childInclDeg: 51.6, launchYr: 1998.89, lonDeg: 0, isChild: true, isCraft: true, parentId: 'earth' });
+
+          // Hubble: LEO just above ISS (28.5° inclination, 95.4 min = 15.1 orbits/day!)
+          const hubbleMesh = window.createSpacecraftModel('hubble', 0.15);
+          hubbleMesh.userData.bodyId = 'hubble';
+          orbitAnchor.add(hubbleMesh); clickableMeshes.push(hubbleMesh);
+          bodies.push({ id: 'hubble', name: 'Kính thiên văn Hubble', au: 1.00, periodDays: 0.0662, rad: 0.15, mesh: hubbleMesh, orbitParentR: 1.18, childInclDeg: 28.5, launchYr: 1990.31, lonDeg: 0, isChild: true, isCraft: true, parentId: 'earth' });
+
+          // JWST at accurate Earth-Sun L2 Lagrange Point (launched Dec 25, 2021)
+          const jwstMesh = window.createSpacecraftModel('jwst', 0.42);
+          systemGroup.add(jwstMesh);
+          clickableMeshes.push(jwstMesh);
+          const jwstLbl = document.createElement('div');
+          jwstLbl.className = 'poi-label probe';
+          jwstLbl.textContent = 'JWST (L2)';
+          jwstLbl.onclick = () => {
+            if (measureMode) { const b = bodies.find(x => x.id === 'jwst'); if (b) pickMeasureBody(b); return; }
+            selectBody('jwst', true); openWikiArticle('jwst');
+          };
+          poiLayer.appendChild(jwstLbl);
+          labelNodes.push({ mesh: jwstMesh, lbl: jwstLbl });
+          bodies.push({ id: 'jwst', name: 'Kính James Webb (JWST · L2)', au: 1.01, periodDays: 365.256, rad: 0.42, mesh: jwstMesh, launchYr: 2021.98, lonDeg: 0, isJWST: true, isProbe: true, parentId: 'earth' });
+        }
+
+        // Mars moons: Phobos & Deimos (photographic 2K rock + bumpMap + irregular asteroid geometry)
+        if (p.id === 'mars') {
+          const phobos = new THREE.Mesh(makeRockyGeo(0.11, 1.3), makePhotoMaterial('phobos'));
+          phobos.scale.set(1.25, 0.92, 1.0);
+          phobos.userData.bodyId = 'phobos'; orbitAnchor.add(phobos); clickableMeshes.push(phobos);
+          bodies.push({ id: 'phobos', name: 'Mặt Trăng Phobos (Sao Hỏa)', au: 1.52, periodDays: 0.319, rad: 0.11, mesh: phobos, orbitParentR: 0.95, childInclDeg: 1.1, lonDeg: 0, isChild: true, parentId: 'mars' });
+          const deimos = new THREE.Mesh(makeRockyGeo(0.09, 4.7), makePhotoMaterial('deimos'));
+          deimos.scale.set(1.2, 0.88, 1.0);
+          deimos.userData.bodyId = 'deimos'; orbitAnchor.add(deimos); clickableMeshes.push(deimos);
+          bodies.push({ id: 'deimos', name: 'Mặt Trăng Deimos (Sao Hỏa)', au: 1.52, periodDays: 1.263, rad: 0.09, mesh: deimos, orbitParentR: 1.35, childInclDeg: 1.8, lonDeg: 0, isChild: true, parentId: 'mars' });
+        }
+
+        // Major Galilean Moons (Io, Europa, Ganymede, Callisto) + Juno polar probe around Jupiter
+        if (p.id === 'jupiter') {
+          [
+            ['io', 'Mặt Trăng Io', 1.769, 0.24, 2.75],
+            ['europa', 'Mặt Trăng Europa', 3.551, 0.22, 3.35],
+            ['ganymede', 'Mặt Trăng Ganymede', 7.155, 0.32, 4.15],
+            ['callisto', 'Mặt Trăng Callisto', 16.689, 0.29, 4.95]
+          ].forEach(([id, nm, per, r, orR]) => {
+            const m = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 32), makePhotoMaterial(id));
+            m.userData.bodyId = id; orbitAnchor.add(m); clickableMeshes.push(m);
+            bodies.push({ id, name: nm, au: 5.20, periodDays: per, rad: r, mesh: m, orbitParentR: orR, childInclDeg: 0.5, lonDeg: 0, isChild: true, parentId: 'jupiter' });
+          });
+          const junoMesh = window.createSpacecraftModel('juno', 0.28);
+          junoMesh.userData.bodyId = 'juno';
+          orbitAnchor.add(junoMesh); clickableMeshes.push(junoMesh);
+          bodies.push({ id: 'juno', name: 'Tàu NASA Juno', au: 5.20, periodDays: 38.0, rad: 0.28, mesh: junoMesh, orbitParentR: 2.6, childInclDeg: 89.0, launchYr: 2011.59, lonDeg: 0, isChild: true, isCraft: true, parentId: 'jupiter' });
+        }
+        // Saturn moons: Enceladus & Titan
+        if (p.id === 'saturn') {
+          const enc = new THREE.Mesh(new THREE.SphereGeometry(0.18, 28, 28), makePhotoMaterial('enceladus'));
+          enc.userData.bodyId = 'enceladus'; orbitAnchor.add(enc); clickableMeshes.push(enc);
+          bodies.push({ id: 'enceladus', name: 'Mặt Trăng Enceladus', au: 9.58, periodDays: 1.37, rad: 0.18, mesh: enc, orbitParentR: 4.35, childInclDeg: 26.7, lonDeg: 0, isChild: true, parentId: 'saturn' });
+          const titan = new THREE.Mesh(new THREE.SphereGeometry(0.30, 32, 32), makePhotoMaterial('titan'));
+          titan.userData.bodyId = 'titan'; orbitAnchor.add(titan); clickableMeshes.push(titan);
+          bodies.push({ id: 'titan', name: 'Mặt Trăng Titan', au: 9.58, periodDays: 15.95, rad: 0.30, mesh: titan, orbitParentR: 5.25, childInclDeg: 26.7, lonDeg: 0, isChild: true, parentId: 'saturn' });
+        }
+        // Uranus moon: Miranda
+        if (p.id === 'uranus') {
+          const mir = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 24), makePhotoMaterial('miranda'));
+          mir.userData.bodyId = 'miranda'; orbitAnchor.add(mir); clickableMeshes.push(mir);
+          bodies.push({ id: 'miranda', name: 'Mặt Trăng Miranda', au: 19.2, periodDays: 1.41, rad: 0.15, mesh: mir, orbitParentR: 2.1, childInclDeg: 97.8, lonDeg: 0, isChild: true, parentId: 'uranus' });
+        }
+        // Neptune retrograde moon: Triton
+        if (p.id === 'neptune') {
+          const tri = new THREE.Mesh(new THREE.SphereGeometry(0.22, 28, 28), makePhotoMaterial('triton'));
+          tri.userData.bodyId = 'triton'; orbitAnchor.add(tri); clickableMeshes.push(tri);
+          bodies.push({ id: 'triton', name: 'Mặt Trăng Triton', au: 30.1, periodDays: -5.88, rad: 0.22, mesh: tri, orbitParentR: 2.35, childInclDeg: 156.8, lonDeg: 0, isChild: true, parentId: 'neptune' });
+        }
+
+        // Legacy cone block removed — comets now built with buildRealisticComet() above!
+
+        if (p.isProbe) {
+          probeLine = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), mesh.position.clone()]),
+            new THREE.LineBasicMaterial({ color: p.color, transparent: true, opacity: 0.26 })
+          );
+          probeLine.userData.bodyId = p.id;
+          probeLine.userData.baseColor = probeLine.material.color.getHex();
+          probeLine.userData.baseOpacity = 0.26;
+          systemGroup.add(probeLine);
+          orbitLines.push(probeLine);
+        }
+
+        const isMajorPlanet = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].includes(p.id);
+        if (isMajorPlanet || p.isSpecial) {
+          const lbl = document.createElement('div');
+          lbl.className = 'poi-label' + (p.isProbe ? ' probe' : (isMajorPlanet ? ' planet' : ''));
+          const viName = p.name.split(' (')[0];
+          const enMatch = p.name.match(/\(([^)]+)\)/);
+          const enName = enMatch ? enMatch[1] : viName;
+          lbl.dataset.vi = viName;
+          lbl.dataset.en = enName;
+          lbl.textContent = viName;
+          lbl.onclick = () => {
+            if (measureMode) { const b = bodies.find(x => x.id === p.id); if (b) pickMeasureBody(b); return; }
+            selectBody(p.id, true); openWikiArticle(p.id);
+          };
+          poiLayer.appendChild(lbl);
+          if (isMajorPlanet) labelNodes.unshift({ mesh, lbl, isPlanet: true });
+          else labelNodes.push({ mesh, lbl, isPlanet: false });
+        }
+
+        bodies.push({ ...p, mesh, orbitAnchor, moonMesh, tailMesh, probeDirVec, probeLine, lonDeg: 0 });
+      });
+
+      // Asteroid Belt
+      const astPos = new Float32Array(1400 * 3);
+      for (let i = 0; i < 1400; i++) {
+        const r = 23.5 + Math.random() * 4.5, a = Math.random() * Math.PI * 2;
+        astPos[i * 3] = Math.cos(a) * r; astPos[i * 3 + 1] = (Math.random() - 0.5) * 0.8; astPos[i * 3 + 2] = Math.sin(a) * r;
+      }
+      const astGeo = new THREE.BufferGeometry();
+      astGeo.setAttribute('position', new THREE.BufferAttribute(astPos, 3));
+      const astBelt = new THREE.Points(astGeo, new THREE.PointsMaterial({ size: 0.2, color: 0x94a3b8, transparent: true, opacity: 0.45 }));
+      systemGroup.add(astBelt);
+
+      // Outer Kuiper Belt (icy ring beyond Neptune 67-86 units)
+      const kbPos = new Float32Array(2200 * 3);
+      for (let i = 0; i < 2200; i++) {
+        const r = 67.0 + Math.random() * 19.0, a = Math.random() * Math.PI * 2;
+        kbPos[i * 3] = Math.cos(a) * r; kbPos[i * 3 + 1] = (Math.random() - 0.5) * 2.8; kbPos[i * 3 + 2] = Math.sin(a) * r;
+      }
+      const kbGeo = new THREE.BufferGeometry();
+      kbGeo.setAttribute('position', new THREE.BufferAttribute(kbPos, 3));
+      systemGroup.add(new THREE.Points(kbGeo, new THREE.PointsMaterial({ size: 0.24, color: 0x8ab0d4, transparent: true, opacity: 0.34 })));
+
+      // =========================================================================
+      // HELICAL VORTEX 60° MODE (DjSadhu + Cosmos scientific 60° tilt!)
+      // =========================================================================
+      const TRAIL_LEN = 340;
+      const vortexTrails = [];
+      const trailsGroup = new THREE.Group();
+      trailsGroup.visible = false;
+      scene.add(trailsGroup);
+
+      bodies.forEach(b => {
+        if (!b.trailCol) return;
+        const pos = new Float32Array(TRAIL_LEN * 3);
+        const cols = new Float32Array(TRAIL_LEN * 3);
+        const baseC = new THREE.Color(b.trailCol).multiplyScalar(1.35);
+        for (let i = 0; i < TRAIL_LEN; i++) {
+          const fade = Math.pow(i / (TRAIL_LEN - 1), 1.15);
+          cols[i * 3] = Math.min(1, baseC.r * fade);
+          cols[i * 3 + 1] = Math.min(1, baseC.g * fade);
+          cols[i * 3 + 2] = Math.min(1, baseC.b * fade);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+        const line = new THREE.Line(geo, new THREE.LineBasicMaterial({
+          vertexColors: true, transparent: true, opacity: b.id === 'sun' ? 0.78 : 0.96, blending: THREE.AdditiveBlending
+        }));
+        line.frustumCulled = false;
+        trailsGroup.add(line);
+        vortexTrails.push({ body: b, geo, pos, count: 0 });
+      });
+
+      let vortexMode = false;
+      let activeMode = 'normal';
+      const VORTEX_SPEED = 22;
+      const selMode = document.getElementById('sel-mode');
+      const uiModeTag = document.getElementById('ui-mode-tag');
+
+      // --- MODE 2: EINSTEIN SPACETIME GRAVITY WELL (Dynamic 3D Fabric Mesh) ---
+      const gravGeo = new THREE.PlaneGeometry(145, 145, 68, 68);
+      gravGeo.rotateX(-Math.PI / 2);
+      const gravBasePos = new Float32Array(gravGeo.attributes.position.array);
+      const gravMesh = new THREE.Mesh(
+        gravGeo,
+        new THREE.MeshBasicMaterial({ color: 0x8ab0d4, wireframe: true, transparent: true, opacity: 0.24 })
+      );
+      gravMesh.visible = false;
+      systemGroup.add(gravMesh);
+
+      function updateGravityWell() {
+        const pos = gravGeo.attributes.position;
+        const jup = bodies.find(b => b.id === 'jupiter');
+        const sat = bodies.find(b => b.id === 'saturn');
+        const ear = bodies.find(b => b.id === 'earth');
+        const nep = bodies.find(b => b.id === 'neptune');
+        const wells = [
+          { x: 0, z: 0, depth: 18.5, spread: 42.0 },
+          jup ? { x: jup.mesh.position.x, z: jup.mesh.position.z, depth: 4.8, spread: 14.0 } : null,
+          sat ? { x: sat.mesh.position.x, z: sat.mesh.position.z, depth: 3.4, spread: 12.0 } : null,
+          ear ? { x: ear.mesh.position.x, z: ear.mesh.position.z, depth: 1.5, spread: 5.0 } : null,
+          nep ? { x: nep.mesh.position.x, z: nep.mesh.position.z, depth: 2.2, spread: 9.0 } : null
+        ].filter(Boolean);
+
+        for (let i = 0; i < pos.count; i++) {
+          const x = gravBasePos[i * 3];
+          const z = gravBasePos[i * 3 + 2];
+          let y = -1.2;
+          for (let w = 0; w < wells.length; w++) {
+            const dx = x - wells[w].x, dz = z - wells[w].z;
+            const d2 = dx * dx + dz * dz;
+            y -= wells[w].depth / (1.0 + d2 / wells[w].spread);
+          }
+          pos.setY(i, y);
+        }
+        pos.needsUpdate = true;
+      }
+
+      // --- MODE 3: PLANETARY SPIROGRAPH (Dance of Earth & Venus — 5-Petal Rose!) ---
+      const MAX_SPIRO_LINES = 650;
+      const spiroPos = new Float32Array(MAX_SPIRO_LINES * 2 * 3);
+      const spiroGeo = new THREE.BufferGeometry();
+      spiroGeo.setAttribute('position', new THREE.BufferAttribute(spiroPos, 3));
+      spiroGeo.setDrawRange(0, 0);
+      const spiroLines = new THREE.LineSegments(
+        spiroGeo,
+        new THREE.LineBasicMaterial({ color: 0xd4a853, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending })
+      );
+      spiroLines.visible = false;
+      systemGroup.add(spiroLines);
+      let spiroCount = 0, spiroLastDays = 0;
+
+      // --- MODE 4: SPEED OF LIGHT 3D SPHERE PULSE (c = 299,792 km/s — crisp hairline wavefront, exact planet light-minutes!) ---
+      const lightPulseGroup = new THREE.Group();
+      lightPulseGroup.visible = false;
+      systemGroup.add(lightPulseGroup);
+      const lightPts = [];
+      for (let i = 0; i < 160; i++) {
+        const a = (i / 160) * Math.PI * 2;
+        lightPts.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
+      }
+      const lightRing = new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints(lightPts),
+        new THREE.LineBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.92 })
+      );
+      lightPulseGroup.add(lightRing);
+      const lightSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1.0, 48, 32),
+        new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.045, side: THREE.FrontSide, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      lightPulseGroup.add(lightSphere);
+      let lightElapsedMin = 0;
+      // Exact light-minutes from Sun -> visual orbitR for all 8 planets + Pluto (1 AU = 8.317 light-minutes)
+      const LIGHT_STOPS = [
+        [0.0,    3.6,  'Mặt Trời',        'Sun'],
+        [3.22,   7.5,  'Sao Thủy',        'Mercury'],
+        [6.00,  11.0,  'Sao Kim',         'Venus'],
+        [8.32,  15.5,  'Trái Đất',        'Earth'],
+        [12.67, 20.5,  'Sao Hỏa',         'Mars'],
+        [43.25, 31.5,  'Sao Mộc',         'Jupiter'],
+        [79.68, 43.0,  'Sao Thổ',         'Saturn'],
+        [159.7, 54.0,  'Sao Thiên Vương', 'Uranus'],
+        [250.3, 64.0,  'Sao Hải Vương',   'Neptune'],
+        [328.5, 74.0,  'Sao Diêm Vương',  'Pluto']
+      ];
+
+      // --- MODE 5: HABITABLE ZONE (Goldilocks) + FROST LINE ---
+      const habGroup = new THREE.Group();
+      habGroup.visible = false;
+      systemGroup.add(habGroup);
+      const goldilocksRing = new THREE.Mesh(
+        new THREE.RingGeometry(14.0, 18.8, 96),
+        new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide, transparent: true, opacity: 0.16, depthWrite: false })
+      );
+      goldilocksRing.rotation.x = -Math.PI / 2;
+      goldilocksRing.position.y = -0.15;
+      habGroup.add(goldilocksRing);
+
+      const frostPts = [];
+      for (let i = 0; i <= 128; i++) {
+        const a = (i / 128) * Math.PI * 2;
+        frostPts.push(new THREE.Vector3(Math.cos(a) * 25.0, -0.1, Math.sin(a) * 25.0));
+      }
+      habGroup.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(frostPts),
+        new THREE.LineBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.65 })
+      ));
+
+      // --- MODE 6: ANCIENT ASTRONOMY STARS & POLARIS PRECESSION CIRCLE (Celestial Sphere R = 175) ---
+      const ancientGroup = new THREE.Group();
+      ancientGroup.visible = false;
+      scene.add(ancientGroup);
+      const ancientLabels = [];
+
+      // Convert Celestial Right Ascension (hours) & Declination (deg) to 3D sphere coords (tilted 23.4° to ecliptic)
+      function radecToVec(raH, decDeg, R) {
+        const ra = (raH / 24) * Math.PI * 2;
+        const dec = THREE.MathUtils.degToRad(decDeg);
+        // Equatorial coords
+        const x = R * Math.cos(dec) * Math.cos(ra);
+        const y = R * Math.sin(dec);
+        const z = -R * Math.cos(dec) * Math.sin(ra);
+        // Rotate by Earth obliquity (23.44 deg) into Ecliptic frame
+        const ob = THREE.MathUtils.degToRad(23.44);
+        return new THREE.Vector3(x, y * Math.cos(ob) - z * Math.sin(ob), y * Math.sin(ob) + z * Math.cos(ob));
+      }
+
+      const ANCIENT_STARS = [
+        { name: '★ Polaris (Sao Bắc Đẩu · Hiện tại)', ra: 2.53,  dec:  89.26, col: 0xfef08a, sz: 4.8 },
+        { name: '★ Thuban (Bắc Cực 2600 TCN · Giza)', ra: 14.07, dec:  64.38, col: 0xe0f2fe, sz: 3.6 },
+        { name: '★ Vega (Bắc Cực năm 13,727 · Chức Nữ)', ra: 18.62, dec:  38.78, col: 0x93c5fd, sz: 4.4 },
+        { name: '★ Sirius (Thiên Lang · Lũ sông Nile)', ra: 6.75,  dec: -16.72, col: 0xbfe3ff, sz: 5.2 },
+        { name: '★ Aldebaran (Hoàng Gia Xuân · Kim Ngưu)', ra: 4.60,  dec:  16.51, col: 0xf97316, sz: 4.0 },
+        { name: '★ Regulus (Hoàng Gia Hạ · Sư Tử)', ra: 10.14, dec:  11.97, col: 0x93c5fd, sz: 3.8 },
+        { name: '★ Antares (Hoàng Gia Thu · Bò Cạp)', ra: 16.49, dec: -26.43, col: 0xef4444, sz: 4.2 },
+        { name: '★ Fomalhaut (Hoàng Gia Đông)', ra: 22.96, dec: -29.62, col: 0xf8fafc, sz: 3.8 },
+        { name: '★ Acrux (Nam Thập Tự · Dẫn đường Nam)', ra: 12.44, dec: -63.10, col: 0x60a5fa, sz: 4.2 }
+      ];
+
+      const ANCIENT_R = 165;
+      const starGlowTex = makeGlowTexture('rgba(255,255,255,1)', 'rgba(215,232,255,0.45)', 'rgba(0,0,0,0)');
+
+      ANCIENT_STARS.forEach(st => {
+        const pos = radecToVec(st.ra, st.dec, ANCIENT_R);
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: starGlowTex, color: st.col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        sp.position.copy(pos);
+        sp.scale.set(st.sz * 2.2, st.sz * 2.2, 1);
+        ancientGroup.add(sp);
+
+        // Subtle radial sightline from Sun toward Polaris / Ancient stars
+        const ray = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), pos]),
+          new THREE.LineBasicMaterial({ color: st.col, transparent: true, opacity: st.name.includes('Polaris') ? 0.32 : 0.08 })
+        );
+        ancientGroup.add(ray);
+
+        const lbl = document.createElement('div');
+        lbl.className = 'poi-label' + (st.name.includes('Polaris') ? ' probe' : '');
+        lbl.textContent = st.name;
+        lbl.style.display = 'none';
+        poiLayer.appendChild(lbl);
+        ancientLabels.push({ pos, lbl });
+      });
+
+      // 25,772-Year Axial Precession Circle around North Ecliptic Pole (passing near Polaris, Thuban, Vega!)
+      const precPts = [];
+      const obRad = THREE.MathUtils.degToRad(23.44);
+      for (let i = 0; i <= 96; i++) {
+        const a = (i / 96) * Math.PI * 2;
+        const r = ANCIENT_R * Math.sin(obRad);
+        const y = ANCIENT_R * Math.cos(obRad);
+        precPts.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
+      }
+      ancientGroup.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(precPts),
+        new THREE.LineBasicMaterial({ color: 0xd4a853, transparent: true, opacity: 0.45 })
+      ));
+
+      // Big Dipper (Bắc Đẩu Thất Tinh) 7 stars + pointer line to Polaris!
+      const dipperCoords = [
+        [13.79, 49.31], [13.40, 54.93], [12.90, 55.96], [12.26, 57.03],
+        [11.90, 53.69], [11.03, 56.38], [11.06, 61.75] // Merak -> Dubhe
+      ];
+      const dipperPts = dipperCoords.map(([ra, dec]) => radecToVec(ra, dec, ANCIENT_R));
+      ancientGroup.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(dipperPts),
+        new THREE.LineBasicMaterial({ color: 0x8ab0d4, transparent: true, opacity: 0.55 })
+      ));
+      // Pointer line from Dubhe straight to Polaris
+      ancientGroup.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([dipperPts[6], radecToVec(2.53, 89.26, ANCIENT_R)]),
+        new THREE.LineBasicMaterial({ color: 0xd4a853, transparent: true, opacity: 0.42 })
+      ));
+
+      function resetVortexTrails() {
+        const wp = new THREE.Vector3();
+        vortexTrails.forEach(tr => {
+          tr.body.mesh.getWorldPosition(wp);
+          for (let i = 0; i < TRAIL_LEN; i++) {
+            tr.pos[i * 3] = wp.x; tr.pos[i * 3 + 1] = wp.y; tr.pos[i * 3 + 2] = wp.z;
+          }
+          tr.geo.attributes.position.needsUpdate = true;
+        });
+      }
+
+      function setVisualMode(mode) {
+        activeMode = mode;
+        vortexMode = (mode === 'vortex');
+        trailsGroup.visible = vortexMode;
+        gravMesh.visible = (mode === 'gravity');
+        spiroLines.visible = (mode === 'spiro');
+        lightPulseGroup.visible = (mode === 'light');
+        habGroup.visible = (mode === 'habitable');
+        ancientGroup.visible = (mode === 'ancient');
+        if (mode !== 'ancient') ancientLabels.forEach(a => a.lbl.style.display = 'none');
+        gridGroup.visible = (mode === 'normal');
+        orbitLines.forEach(l => l.visible = !vortexMode && showSelectedOrbit);
+
+        systemGroup.rotation.x = vortexMode ? THREE.MathUtils.degToRad(60) : 0;
+        systemGroup.position.set(0, 0, 0);
+        sunLight.position.set(0, 0, 0);
+        bgStars.position.set(0, 0, 0);
+
+        const ss = document.getElementById('sel-speed');
+        if (mode === 'vortex') {
+          uiModeTag.textContent = 'HELICAL VORTEX // 60° TILT · 220 KM/S';
+          if (timeScale <= 1) { timeScale = 2592000; if (ss) ss.value = '2592000'; }
+          resetVortexTrails();
+          camAnim = { startPos: camera.position.clone(), endPos: new THREE.Vector3(68, 34, 72), startTarget: controls.target.clone(), endTarget: new THREE.Vector3(0, 0, 0), t: 0 };
+        } else if (mode === 'gravity') {
+          uiModeTag.textContent = 'EINSTEIN SPACETIME // GRAVITY WELLS';
+          updateGravityWell();
+          camAnim = { startPos: camera.position.clone(), endPos: new THREE.Vector3(0, 38, 86), startTarget: controls.target.clone(), endTarget: new THREE.Vector3(0, -4, 0), t: 0 };
+        } else if (mode === 'spiro') {
+          uiModeTag.textContent = 'PLANETARY SPIROGRAPH // EARTH–VENUS ROSE';
+          spiroCount = 0; spiroLastDays = 0; spiroGeo.setDrawRange(0, 0);
+          timeScale = 2592000; if (ss) ss.value = '2592000';
+          camAnim = { startPos: camera.position.clone(), endPos: new THREE.Vector3(0, 44, 6), startTarget: controls.target.clone(), endTarget: new THREE.Vector3(0, 0, 0), t: 0 };
+        } else if (mode === 'light') {
+          uiModeTag.textContent = 'LIGHT PULSE // c = 299,792 KM/S (8m20s → EARTH)';
+          lightElapsedMin = 0;
+          camAnim = { startPos: camera.position.clone(), endPos: new THREE.Vector3(0, 56, 82), startTarget: controls.target.clone(), endTarget: new THREE.Vector3(0, 0, 0), t: 0 };
+        } else if (mode === 'habitable') {
+          uiModeTag.textContent = 'GOLDILOCKS ZONE (0.95–1.67 AU) & FROST LINE (2.7 AU)';
+          camAnim = { startPos: camera.position.clone(), endPos: new THREE.Vector3(0, 46, 38), startTarget: controls.target.clone(), endTarget: new THREE.Vector3(0, 0, 0), t: 0 };
+        } else if (mode === 'ancient') {
+          uiModeTag.textContent = currentLang === 'vi' ? 'SAO CỔ ĐẠI // BẮC ĐẨU & VÒNG TIẾN ĐỘNG 25,772 NĂM' : 'ANCIENT SKY // POLARIS & 25,772-YR PRECESSION';
+          camAnim = { startPos: camera.position.clone(), endPos: new THREE.Vector3(28, 72, 195), startTarget: controls.target.clone(), endTarget: new THREE.Vector3(0, 45, 0), t: 0 };
+        } else {
+          uiModeTag.textContent = 'SOL SYSTEM // J2000 PLANAR EPHEMERIS';
+          camAnim = { startPos: camera.position.clone(), endPos: new THREE.Vector3(0, 52, 96), startTarget: controls.target.clone(), endTarget: new THREE.Vector3(0, 0, 0), t: 0 };
+        }
+      }
+
+      selMode.onchange = () => setVisualMode(selMode.value);
+
+      // --- WIKI DATABASE (Enriched Encyclopedia Edition) ---
+      const EARTH_SCALE = {
+        sun:       { g: 27.9,  light: '0 giây (nguồn sáng)', day: '25,4 ngày (xích đạo)' },
+        mercury:   { g: 0.38,  light: '3 phút 13 giây',      day: '58,6 ngày Trái Đất' },
+        venus:     { g: 0.90,  light: '6 phút 00 giây',      day: '243 ngày (quay ngược)' },
+        earth:     { g: 1.00,  light: '8 phút 20 giây',      day: '23 giờ 56 phút' },
+        moon:      { g: 0.165, light: '8 phút 20 giây',      day: '27,3 ngày (khóa thủy triều)' },
+        mars:      { g: 0.38,  light: '12 phút 40 giây',     day: '24 giờ 37 phút' },
+        ceres:     { g: 0.029, light: '23 phút 00 giây',     day: '9 giờ 04 phút' },
+        jupiter:   { g: 2.53,  light: '43 phút 16 giây',     day: '9 giờ 55 phút' },
+        europa:    { g: 0.134, light: '43 phút 16 giây',     day: '3,55 ngày' },
+        io:        { g: 0.183, light: '43 phút 16 giây',     day: '1,77 ngày' },
+        ganymede:  { g: 0.146, light: '43 phút 16 giây',     day: '7,15 ngày' },
+        callisto:  { g: 0.126, light: '43 phút 16 giây',     day: '16,7 ngày' },
+        saturn:    { g: 1.065, light: '1 giờ 19 phút',       day: '10 giờ 33 phút' },
+        titan:     { g: 0.138, light: '1 giờ 19 phút',       day: '15,95 ngày' },
+        enceladus: { g: 0.011, light: '1 giờ 19 phút',       day: '1,37 ngày' },
+        uranus:    { g: 0.886, light: '2 giờ 40 phút',       day: '17 giờ 14 phút (nghiêng 98°)' },
+        neptune:   { g: 1.14,  light: '4 giờ 10 phút',       day: '16 giờ 06 phút' },
+        triton:    { g: 0.079, light: '4 giờ 10 phút',       day: '5,88 ngày (ngược chiều)' },
+        pluto:     { g: 0.063, light: '5 giờ 28 phút',       day: '6,39 ngày' },
+        eris:      { g: 0.084, light: '9 giờ 24 phút',       day: '25,9 giờ' }
+      };
+
+      const WIKI_DB = [
+        { id: 'sun', title: 'Mặt Trời (The Sun)', cat: 'planet', catLabel: 'Ngôi sao trung tâm', subtitle: 'Sao lùn vàng (G2V) · 99,86% khối lượng Hệ Mặt Trời', summary: 'Lò phản ứng nhiệt hạch plasma sôi động giữ toàn bộ Hệ Mặt Trời trong quỹ đạo.', infobox: [['Phân loại quang phổ', 'G2V (Sao lùn vàng)'], ['Đường kính', '1.392.700 km (109× Trái Đất)'], ['Khối lượng', '1,989 × 10³⁰ kg (333.000× Trái Đất)'], ['Trọng lực bề mặt', '274 m/s² (27,9 g)'], ['Nhiệt độ bề mặt / Lõi', '5.500°C / 15.000.000°C'], ['Thành phần', '73,5% Hydro · 24,9% Heli · 1,6% nặng'], ['Tuổi / Tuổi thọ còn lại', '4,6 tỷ năm / ~5 tỷ năm nữa'], ['Quỹ đạo Ngân Hà', '~220 km/s · 230 triệu năm/vòng']], paragraphs: ['Mặt Trời là lò phản ứng tổng hợp hạt nhân khổng lồ: mỗi giây nó đốt cháy khoảng 600 triệu tấn Hydro thành 596 triệu tấn Heli, chuyển hóa 4 triệu tấn vật chất còn lại thành năng lượng thuần túy theo phương trình E = mc².', 'Bề mặt quang cầu (photosphere) phủ đầy hàng triệu tế bào đối lưu plasma sôi sục (granules) cỡ bằng nước Pháp, xen lẫn các vết đen Mặt Trời có từ trường mạnh gấp hàng nghìn lần Trái Đất.'], facts: ['Chiếm tới 99,86% tổng khối lượng toàn Hệ Mặt Trời.', 'Ánh sáng sinh ra từ lõi phải mất ~100.000 năm mới len lỏi tới bề mặt, nhưng chỉ mất 8 phút 20 giây để bay tới Trái Đất.', 'Khoảng 5 tỷ năm nữa Mặt Trời sẽ phình to thành Sao Khổng Lồ Đỏ, nuốt chửng Sao Thủy và Sao Kim.'], quote: 'Các nguyên tử trong cơ thể bạn được rèn trong lõi những ngôi sao từng phát nổ hàng tỷ năm trước.' },
+        { id: 'mercury', title: 'Sao Thủy (Mercury)', cat: 'planet', catLabel: 'Hành tinh đất đá', subtitle: '0,39 AU · Chu kỳ 88 ngày · Lõi sắt khổng lồ', summary: 'Hành tinh nhỏ nhất & gần Mặt Trời nhất với biên độ nhiệt cực đoan từ -180°C đến +430°C.', infobox: [['Khoảng cách TB', '0,39 AU (57,9 triệu km)'], ['Đường kính', '4.879 km (0,38× Trái Đất)'], ['Khối lượng', '0,055× Trái Đất'], ['Trọng lực bề mặt', '3,7 m/s² (0,38 g)'], ['Nhiệt độ', '-180°C (đêm) đến +430°C (ngày)'], ['Chu kỳ quỹ đạo / Tự quay', '88 ngày / 58,6 ngày Trái Đất'], ['Vận tốc quỹ đạo', '47,36 km/s (nhanh nhất Hệ)'], ['Tàu thăm dò', 'Mariner 10 · MESSENGER · BepiColombo']], paragraphs: ['Sao Thủy gần như không có khí quyển (chỉ có ngoại quyển cực loãng), khiến nhiệt lượng ban ngày thoát sạch vào không gian khi màn đêm buông xuống. Bề mặt phủ dày hố thiên thạch cổ đại như bồn địa Caloris rộng 1.550 km.', 'Lõi sắt của Sao Thủy chiếm tới ~85% bán kính hành tinh — các nhà khoa học nghi ngờ một vụ va chạm khổng lồ thời sơ khai đã thổi bay lớp vỏ đá ngoài của nó.'], facts: ['1 ngày Mặt Trời (từ bình minh tới bình minh tiếp theo) dài tới 176 ngày Trái Đất — gấp đôi cả 1 năm của nó!', 'Dù sát Mặt Trời, đáy các hố sâu vùng cực vĩnh viễn không đón nắng vẫn chứa băng nước thật.', 'Tàu châu Âu–Nhật Bản BepiColombo sẽ chính thức vào quỹ đạo Sao Thủy cuối thập niên 2020.'], quote: 'Lời nhắc nhở khắc nghiệt về ranh giới mong manh của vùng ở được.' },
+        { id: 'venus', title: 'Sao Kim (Venus)', cat: 'planet', catLabel: 'Hành tinh đất đá', subtitle: '0,72 AU · Nóng nhất Hệ (465°C) · Quay ngược chiều', summary: 'Khí quyển CO₂ siêu dày tạo hiệu ứng nhà kính cực đoan, nóng hơn cả Sao Thủy.', infobox: [['Khoảng cách TB', '0,72 AU (108,2 triệu km)'], ['Đường kính', '12.104 km (0,95× Trái Đất)'], ['Khối lượng', '0,815× Trái Đất'], ['Trọng lực bề mặt', '8,87 m/s² (0,90 g)'], ['Nhiệt độ bề mặt', '~465°C (đủ làm chảy chì)'], ['Áp suất khí quyển', '92 bar (tương đương sâu 900m dưới biển)'], ['Khí quyển', '96,5% CO₂ · 3,5% N₂ · Mây axit H₂SO₄'], ['Chu kỳ tự quay', '243 ngày (ngược chiều kim đồng hồ)']], paragraphs: ['Từng được gọi là "chị em song sinh" của Trái Đất về kích thước và khối lượng, nhưng Sao Kim rơi vào vòng xoáy hiệu ứng nhà kính mất kiểm soát khiến bề mặt trở thành lò áp suất 465°C quanh năm.', 'Sao Kim tự quay ngược chiều (Mặt Trời mọc hướng Tây, lặn hướng Đông) và quay chậm đến mức 1 ngày tự quay dài hơn cả 1 năm quỹ đạo của nó.'], facts: ['Tàu Liên Xô Venera 13 (1982) chỉ sống sót được 127 phút trên bề mặt trước khi bị áp suất và nhiệt độ nghiền nát.', 'Ở độ cao ~50–55 km trong tầng mây Sao Kim, nhiệt độ (~30°C) và áp suất (~1 atm) lại giống Trái Đất nhất Hệ Mặt Trời!', 'Sáng nhất bầu trời đêm sau Mặt Trăng — còn gọi là Sao Hôm / Sao Mai.'], quote: 'Sao Kim chứng minh hiệu ứng nhà kính mất kiểm soát có thể biến một thế giới thành lò nung.' },
+        { id: 'earth', title: 'Trái Đất (Earth)', cat: 'planet', catLabel: 'Hành tinh sự sống', subtitle: 'The Pale Blue Dot · 1,00 AU · Hành tinh duy nhất có sự sống', summary: 'Thế giới duy nhất được biết có đại dương nước lỏng ổn định, kiến tạo mảng và sinh quyển phong phú.', infobox: [['Khoảng cách TB', '1,00 AU (149,6 triệu km)'], ['Đường kính', '12.742 km'], ['Khối lượng', '5,972 × 10²⁴ kg'], ['Trọng lực bề mặt', '9,807 m/s² (1,00 g)'], ['Nhiệt độ trung bình', '+15°C (-89°C đến +56°C)'], ['Khí quyển', '78% N₂ · 21% O₂ · 0,9% Ar · 0,04% CO₂'], ['Chu kỳ quỹ đạo / Nghiêng trục', '365,256 ngày / 23,44°'], ['Vận tốc quỹ đạo', '29,78 km/s (~107.200 km/h)']], paragraphs: ['Trái Đất nằm trọn trong "Vùng Vàng" (Goldilocks Zone) quanh Mặt Trời, cho phép nước tồn tại đồng thời ở cả 3 thể rắn–lỏng–khí. Từ trường sinh ra từ lõi sắt lỏng ngoài làm chệch hướng gió Mặt Trời bảo vệ bầu khí quyển.', 'Kiến tạo mảng liên tục tái chế vỏ hành tinh và điều hòa chu trình carbon suốt hàng tỷ năm, giữ khí hậu đủ ổn định để sự sống tiến hóa.'], facts: ['71% bề mặt phủ đại dương nước lỏng; chiều sâu tối đa 10.984m tại rãnh Mariana.', 'Mặt Trăng lớn bất thường giúp khóa ổn định độ nghiêng trục 23,44°, tạo ra 4 mùa ôn hòa.', 'Hành tinh có khối lượng riêng lớn nhất Hệ Mặt Trời (5,51 g/cm³).'], quote: 'Từ góc nhìn vũ trụ, mọi biên giới quốc gia đều biến mất.' },
+        { id: 'mars', title: 'Sao Hỏa (Mars)', cat: 'planet', catLabel: 'Hành tinh Đỏ', subtitle: '1,52 AU · Núi lửa Olympus Mons · Hẻm núi Valles Marineris', summary: 'Thế giới sa mạc oxit sắt từng có sông hồ, châu thổ và đại dương cổ đại hàng tỷ năm trước.', infobox: [['Khoảng cách TB', '1,52 AU (227,9 triệu km)'], ['Đường kính', '6.779 km (0,53× Trái Đất)'], ['Khối lượng', '0,107× Trái Đất'], ['Trọng lực bề mặt', '3,72 m/s² (0,38 g)'], ['Nhiệt độ trung bình', '-63°C (-140°C đến +20°C)'], ['Khí quyển', '95% CO₂ · 2,6% N₂ (loãng gấp 100× Trái Đất)'], ['1 ngày / 1 năm', '24 giờ 37 phút / 687 ngày Trái Đất'], ['Xe tự hành hoạt động', 'Curiosity · Perseverance · Zhurong']], paragraphs: ['Màu đỏ gỉ sét đặc trưng của Sao Hỏa đến từ lớp bụi oxit sắt phủ khắp hành tinh. Hàng loạt dấu tích lòng sông cạn, khoáng chất sét và băng nước dưới lòng đất chứng tỏ Sao Hỏa từng ấm áp và ẩm ướt 3,5 tỷ năm trước.', 'Sở hữu những kỳ quan địa chất lớn nhất Hệ Mặt Trời: núi lửa Olympus Mons cao 21,9 km và hệ thống hẻm núi Valles Marineris dài 4.000 km (ngang chiều rộng nước Mỹ).'], facts: ['Trực thăng NASA Ingenuity đã thực hiện 72 chuyến bay lịch sử trong bầu khí quyển cực loãng của Sao Hỏa.', 'Hoàng hôn trên Sao Hỏa có màu xanh lam do bụi mịn tán xạ ánh sáng đỏ.', 'Có 2 vệ tinh nhỏ hình củ khoai tây là Phobos và Deimos.'], quote: 'Nghiên cứu Sao Hỏa là đọc lại chương quá khứ hoặc tương lai của Trái Đất.' },
+        { id: 'ceres', title: 'Ceres', cat: 'dwarf', catLabel: 'Hành tinh lùn', subtitle: '2,77 AU · Vành đai Tiểu hành tinh chính', summary: 'Hành tinh lùn duy nhất nằm ở vùng trong Hệ Mặt Trời với các mỏ muối sáng từ đại dương ngầm.', infobox: [['Khoảng cách TB', '2,77 AU (414 triệu km)'], ['Đường kính', '939 km'], ['Trọng lực bề mặt', '0,28 m/s² (0,029 g)'], ['Chu kỳ quỹ đạo / Tự quay', '4,6 năm / 9 giờ 04 phút'], ['Tàu thăm dò', 'NASA Dawn (2015–2018)']], paragraphs: ['Tàu NASA Dawn phát hiện các đốm sáng rực trong hố va chạm Occator là mỏ muối natri cacbonat trồi lên từ một túi nước muối lỏng sâu bên dưới lớp vỏ băng đá.', 'Ceres được coi là một "phôi hành tinh" bị lực hấp dẫn của Sao Mộc ngăn cản không thể gom đủ vật chất thành hành tinh lớn.'], facts: ['Chiếm tới ~1/3 tổng khối lượng cả Vành đai Tiểu hành tinh.', 'Chứa lượng nước đóng băng ước tính lớn hơn toàn bộ nước ngọt trên Trái Đất.'], quote: 'Một thế giới băng đá nhỏ bé lưu giữ dấu tích nước cổ đại.' },
+        { id: 'jupiter', title: 'Sao Mộc (Jupiter)', cat: 'planet', catLabel: 'Khổng lồ khí', subtitle: '5,20 AU · Lớn nhất Hệ Mặt Trời · Vết Đỏ Lớn', summary: 'Nặng gấp 2,5 lần tất cả các hành tinh khác cộng lại; sở hữu 95 mặt trăng gồm Europa và Io.', infobox: [['Khoảng cách TB', '5,20 AU (778,5 triệu km)'], ['Đường kính', '139.820 km (11× Trái Đất)'], ['Khối lượng', '317,8× Trái Đất'], ['Trọng lực tầng mây', '24,79 m/s² (2,53 g)'], ['Chu kỳ quỹ đạo / Tự quay', '11,86 năm / 9 giờ 55 phút'], ['Thành phần', '89% Hydro · 10% Heli · Mây Amoniac'], ['Số Mặt Trăng', '95 (Io, Europa, Ganymede, Callisto...)'], ['Tàu thăm dò', 'Pioneer · Voyager · Galileo · Juno · Europa Clipper']], paragraphs: ['Sao Mộc không có bề mặt rắn: càng đi sâu vào trong, áp suất khổng lồ nén khí Hydro thành đại dương Hydro kim loại lỏng dẫn điện, tạo ra từ trường mạnh gấp 20.000 lần Trái Đất.', 'Vết Đỏ Lớn (Great Red Spot) là cơn siêu bão xoáy nghịch khổng lồ đã gào thét ít nhất 350 năm, đủ rộng để nuốt trọn cả Trái Đất.'], facts: ['Quay nhanh nhất trong 8 hành tinh: 1 ngày chỉ dài 9 giờ 55 phút, khiến hành tinh phình dẹt ở xích đạo.', 'Năm 1994, sao chổi Shoemaker-Levy 9 vỡ thành 21 mảnh lao thẳng vào Sao Mộc tạo những vết sẹo lớn hơn Trái Đất.', 'Đóng vai trò "lá chắn hấp dẫn" hút hoặc hất văng nhiều sao chổi nguy hiểm khỏi vùng trong Hệ Mặt Trời.'], quote: 'Người gác cổng hấp dẫn bảo vệ vùng trong Hệ Mặt Trời.' },
+        { id: 'saturn', title: 'Sao Thổ (Saturn)', cat: 'planet', catLabel: 'Khổng lồ khí', subtitle: '9,58 AU · Hệ thống vành đai băng ngoạn mục nhất', summary: 'Sở hữu hệ thống vành đai băng đá rộng 282.000 km với khe Cassini sắc nét và 146 mặt trăng.', infobox: [['Khoảng cách TB', '9,58 AU (1,43 tỷ km)'], ['Đường kính', '116.460 km (9,1× Trái Đất)'], ['Khối lượng', '95,2× Trái Đất'], ['Khối lượng riêng', '0,687 g/cm³ (nhẹ hơn nước!)'], ['Chu kỳ quỹ đạo / Tự quay', '29,45 năm / 10 giờ 33 phút'], ['Độ rộng vành đai', '~282.000 km (dày chỉ 10–100m!)'], ['Số Mặt Trăng', '146 (nhiều nhất Hệ Mặt Trời)'], ['Tàu thăm dò', 'Pioneer 11 · Voyager 1/2 · Cassini–Huygens']], paragraphs: ['Hệ thống vành đai huyền thoại của Sao Thổ gồm hàng tỷ mảnh băng nước tinh khiết kích thước từ hạt bụi tới ngôi nhà, bị chia tách bởi khe hở Cassini rộng 4.800 km do cộng hưởng hấp dẫn với mặt trăng Mimas.', 'Cực Bắc Sao Thổ tồn tại một cơn bão dòng tia hình Lục Giác (Hexagon) cực kỳ đối xứng rộng 29.000 km — một kiệt tác động lực học chất lỏng.'], facts: ['Khối lượng riêng trung bình 0,687 g/cm³ — hành tinh duy nhất nhẹ hơn nước lỏng.', 'Các nghiên cứu từ Cassini cho thấy vành đai Sao Thổ còn rất trẻ (~100–400 triệu năm) và đang dần "mưa" rơi xuống hành tinh.', 'Sở hữu 2 thế giới tiềm năng sự sống bậc nhất: Titan (có sông hồ metan) và Enceladus (phun mạch nước ngầm).'], quote: 'Vành đai Sao Thổ là kiệt tác của lực hấp dẫn và băng vũ trụ.' },
+        { id: 'uranus', title: 'Sao Thiên Vương (Uranus)', cat: 'planet', catLabel: 'Khổng lồ băng', subtitle: '19,2 AU · Nghiêng trục 97,8° · Lạnh nhất Hệ (-224°C)', summary: 'Hành tinh khổng lồ băng màu xanh ngọc bích nằm lăn ngang trên quỹ đạo quanh Mặt Trời.', infobox: [['Khoảng cách TB', '19,2 AU (2,87 tỷ km)'], ['Đường kính', '50.724 km (4× Trái Đất)'], ['Khối lượng', '14,5× Trái Đất'], ['Nhiệt độ thấp nhất', '-224°C (lạnh nhất trong 8 hành tinh)'], ['Độ nghiêng trục', '97,77° (lăn ngang trên quỹ đạo)'], ['Chu kỳ quỹ đạo / Tự quay', '84 năm / 17 giờ 14 phút'], ['Số Mặt Trăng / Vành đai', '28 mặt trăng · 13 vành đai tối'], ['Tàu thăm dò', 'Duy nhất Voyager 2 (24/01/1986)']], paragraphs: ['Khác với Sao Mộc và Sao Thổ chủ yếu là khí Hydro–Heli, phần lớn khối lượng Sao Thiên Vương là lớp phủ "băng" siêu tới hạn đậm đặc gồm nước, amoniac và metan. Khí metan hấp thụ ánh sáng đỏ tạo nên sắc xanh ngọc dịu mắt.', 'Vì trục quay nghiêng 97,8°, mỗi cực của Sao Thiên Vương đón 42 năm ánh nắng liên tục rồi chìm vào 42 năm mùa đông tăm tối.'], facts: ['Hành tinh đầu tiên được phát hiện bằng kính thiên văn (William Herschel, 1781).', '27 mặt trăng của nó được đặt tên theo nhân vật trong kịch của William Shakespeare (Miranda, Titania, Oberon, Ariel, Umbriel).', 'Từ trường bị lệch tâm tới 1/3 bán kính hành tinh và nghiêng 59° so với trục quay.'], quote: 'Vết sẹo của một vụ va chạm thiên thể cổ đại.' },
+        { id: 'neptune', title: 'Sao Hải Vương (Neptune)', cat: 'planet', catLabel: 'Khổng lồ băng', subtitle: '30,1 AU · Gió siêu thanh 2.100 km/h · Tìm thấy bằng toán học', summary: 'Hành tinh xa nhất Hệ Mặt Trời, được dự đoán chính xác bằng định luật Newton trước khi nhìn thấy.', infobox: [['Khoảng cách TB', '30,1 AU (4,50 tỷ km)'], ['Đường kính', '49.244 km (3,9× Trái Đất)'], ['Khối lượng', '17,1× Trái Đất'], ['Trọng lực tầng mây', '11,15 m/s² (1,14 g)'], ['Gió cực đại', '2.100 km/h (nhanh nhất Hệ Mặt Trời)'], ['Chu kỳ quỹ đạo / Tự quay', '164,8 năm / 16 giờ 06 phút'], ['Số Mặt Trăng', '16 (lớn nhất là Triton quay ngược)'], ['Tàu thăm dò', 'Duy nhất Voyager 2 (25/08/1989)']], paragraphs: ['Năm 1846, Urbain Le Verrier và John Couch Adams tính toán ra vị trí một hành tinh vô hình đang kéo lệch quỹ đạo Sao Thiên Vương — đêm sau đó Johann Galle hướng kính thiên văn tới đúng tọa độ đó và thấy Sao Hải Vương.', 'Sao Hải Vương bức xạ nhiệt nội tại gấp 2,6 lần lượng nhiệt nó nhận từ Mặt Trời, cung cấp năng lượng cho những cơn bão siêu thanh 2.100 km/h và Vết Tối Lớn.'], facts: ['Mới hoàn thành đúng 1 vòng quỹ đạo kể từ khi được phát hiện năm 1846 vào năm 2011!', 'Ánh sáng Mặt Trời yếu hơn 900 lần so với trên Trái Đất và mất hơn 4 giờ để bay tới.', 'Dưới áp suất cực sâu trong lõi, các nhà vật lý thí nghiệm chứng minh carbon có thể kết tinh thành "mưa kim cương".'], quote: 'Những cơn gió ở rìa 30 AU thổi nhanh hơn tốc độ âm thanh trên Trái Đất.' },
+        { id: 'pluto', title: 'Sao Diêm Vương (Pluto)', cat: 'dwarf', catLabel: 'Hành tinh lùn Kuiper', subtitle: '39,5 AU · Đồng bằng băng hình trái tim Tombaugh Regio', summary: 'Vua của Vành đai Kuiper với núi băng nước cao 3.500m, sông băng nitơ và bầu khí quyển xanh mờ.', infobox: [['Khoảng cách TB', '39,5 AU (29,7 – 49,3 AU)'], ['Đường kính', '2.377 km (nhỏ hơn Mặt Trăng)'], ['Trọng lực bề mặt', '0,62 m/s² (0,063 g)'], ['Nhiệt độ bề mặt', '-229°C'], ['Chu kỳ quỹ đạo / Nghiêng', '248 năm / 17,1°'], ['Vệ tinh', '5 (Charon lớn bằng nửa Pluto!)'], ['Tàu thăm dò', 'NASA New Horizons (14/07/2015)']], paragraphs: ['Khi tàu New Horizons bay sượt qua Pluto năm 2015, cả thế giới kinh ngạc: thay vì khối đá chết, Pluto là thế giới địa chất sống động với đồng bằng băng nitơ đối lưu Sputnik Planitia hình trái tim khổng lồ.', 'Pluto và mặt trăng lớn Charon thực chất là một "hệ hành tinh lùn đôi" cùng quay quanh một tâm khối lượng nằm ngoài bề mặt Pluto.'], facts: ['Quỹ đạo lệch tâm đến mức trong 20 năm mỗi chu kỳ (như 1979–1999), Pluto còn ở gần Mặt Trời hơn cả Sao Hải Vương.', 'Sở hữu các ngọn núi lửa băng (cryovolcanoes) như Wright Mons cao 4 km.', 'Bầu khí quyển mỏng chứa nitơ tạo ra ánh sáng xanh lam tuyệt đẹp khi nhìn ngược nắng.'], quote: 'Vị vua thực thụ của vương quốc băng giá Vành đai Kuiper.' },
+        { id: 'halley', title: 'Sao chổi Halley (1P)', cat: 'comet', catLabel: 'Sao chổi nổi tiếng', subtitle: 'Chu kỳ 75,3 năm · Trở lại tháng 7/2061', summary: 'Sao chổi chu kỳ ngắn nổi tiếng nhất lịch sử, được ghi chép liên tục từ năm 240 TCN.', infobox: [['Chu kỳ quỹ đạo', '~75,3 năm'], ['Cận nhật / Viễn nhật', '0,59 AU / 35,1 AU'], ['Kích thước nhân', '15 × 8 km (tối như than đá)'], ['Độ nghiêng quỹ đạo', '162,3° (quay ngược chiều)'], ['Tàu bay cận cảnh', 'ESA Giotto & Vega 1/2 (1986)'], ['Lần trở lại tới', '28/07/2061']], paragraphs: ['Edmond Halley là người đầu tiên dùng định luật Newton chứng minh sao chổi năm 1531, 1607 và 1682 thực chất là CÙNG MỘT thiên thể quay trở lại định kỳ — đánh dấu chiến thắng vĩ đại của vật lý thiên văn.', 'Mỗi lần lao vào vùng trong Hệ Mặt Trời, băng dưới lớp vỏ tối đen thăng hoa phun ra cặp đuôi ion xanh và đuôi bụi vàng dài hàng chục triệu km luôn hướng ra xa Mặt Trời.'], facts: ['Bụi do Halley để lại tạo ra 2 trận mưa sao băng nổi tiếng mỗi năm: Eta Aquariids (tháng 5) và Orionids (tháng 10).', 'Xuất hiện trên tấm thảm lịch sử Bayeux năm 1066 và bức tranh của Giotto năm 1301.', 'Nhân sao chổi chỉ phản xạ 4% ánh sáng — tối hơn cả than đá!'], quote: 'Viên nang thời gian đóng băng từ 4.6 tỷ năm trước.' },
+        { id: 'voyager1', title: 'Voyager 1', cat: 'comet', catLabel: 'Tàu liên sao #1', subtitle: 'Phóng 05/09/1977 · ~166 AU (>24,8 tỷ km)', summary: 'Vật thể nhân tạo xa Trái Đất nhất lịch sử, vượt ranh giới Nhật quyển vào không gian liên sao năm 2012.', infobox: [['Ngày phóng', '05/09/1977 (NASA JPL)'], ['Khoảng cách 2026', '~166 AU (~24,8 tỷ km)'], ['Vận tốc thoát', '~17,0 km/s (~3,57 AU/năm)'], ['Độ trễ tín hiệu 1 chiều', '> 23 giờ (tốc độ ánh sáng)'], ['Nguồn điện', '3 máy phát hạt nhân RTG Plutoni-238'], ['Biểu tượng', 'Đĩa Vàng (Golden Record) & Pale Blue Dot']], paragraphs: ['Sau khi hoàn thành sứ mệnh lịch sử chụp cận cảnh Sao Mộc (1979) và Sao Thổ (1980), Voyager 1 quay ống kính nhìn lại Trái Đất từ khoảng cách 6 tỷ km theo đề nghị của Carl Sagan, chụp bức ảnh bất tử "Chấm Xanh Mờ" (Pale Blue Dot).', 'Tháng 8/2012, Voyager 1 trở thành cỗ máy đầu tiên của loài người xuyên qua Nhật mãn (Heliopause) tiến vào môi trường liên sao giữa các vì sao.'], facts: ['Máy tính trên tàu chỉ có 69 KB bộ nhớ — nhỏ hơn hàng triệu lần chiếc điện thoại trong túi bạn!', 'Đĩa Vàng bằng đồng mạ vàng chứa lời chào bằng 55 ngôn ngữ (có tiếng Việt!), nhạc Bach, Beethoven, Chuck Berry và sóng não người.', 'Sau ~40.000 năm nữa, Voyager 1 sẽ bay cách ngôi sao Gliese 445 khoảng 1,6 năm ánh sáng.'], quote: 'Sứ giả im lặng của nhân loại giữa không gian liên sao.' },
+        { id: 'voyager2', title: 'Voyager 2', cat: 'comet', catLabel: 'Tàu liên sao #2', subtitle: 'Phóng 20/08/1977 · ~139 AU · Grand Tour 4 Hành Tinh', summary: 'Con tàu DUY NHẤT trong lịch sử từng bay ngang thăm cả 4 hành tinh khổng lồ: Mộc, Thổ, Thiên Vương, Hải Vương.', infobox: [['Ngày phóng', '20/08/1977 (trước Voyager 1 16 ngày)'], ['Khoảng cách 2026', '~139 AU (~20,8 tỷ km)'], ['Vận tốc thoát', '~15,4 km/s (~3,24 AU/năm)'], ['Tận dụng cơ hội', 'Đại Hội Tụ 176 năm (Grand Tour)'], ['Vào không gian liên sao', '05/11/2018']], paragraphs: ['Tận dụng sự thẳng hàng hiếm có 176 năm một lần của 4 hành tinh vòng ngoài, Voyager 2 dùng kỹ thuật hỗ trợ hấp dẫn (gravity assist) lướt liên tiếp qua Sao Mộc (1979), Sao Thổ (1981), Sao Thiên Vương (1986) và Sao Hải Vương (1989).', 'Mọi bức ảnh cận cảnh chúng ta có về Sao Thiên Vương, Sao Hải Vương, Miranda và Triton cho đến tận hôm nay đều do Voyager 2 chụp!'], facts: ['Phát hiện 11 mặt trăng mới quanh Sao Thiên Vương và 6 mặt trăng quanh Sao Hải Vương.', 'Vẫn đang nhận lệnh và gửi dữ liệu từ khoảng cách gần 21 tỷ km qua Mạng Không Gian Sâu (DSN).'], quote: 'Bản giao hưởng toán học đẹp nhất của ngành hàng không vũ trụ.' },
+        { id: 'pioneer10', title: 'Pioneer 10', cat: 'comet', catLabel: 'Tàu liên sao #3', subtitle: 'Phóng 1972 · ~137 AU · Hướng tới sao Aldebaran', summary: 'Tàu đầu tiên vượt Vành đai Tiểu hành tinh & chụp cận cảnh Sao Mộc.', infobox: [['Ngày phóng', '02/03/1972 (NASA)'], ['Khoảng cách 2026', '~137 AU'], ['Vận tốc thoát', '~11,9 km/s (~2,51 AU/năm)'], ['Hướng bay', 'Sao Aldebaran (chòm Kim Ngưu)'], ['Tín hiệu cuối cùng', '23/01/2003']], paragraphs: ['Mang theo Tấm bảng nhôm mạ vàng Pioneer do Carl Sagan và Frank Drake thiết kế, vẽ hình người đàn ông–phụ nữ và bản đồ định vị Mặt Trời dựa trên 14 sao xung (pulsar).'], facts: ['Sẽ bay ngang gần ngôi sao đỏ Aldebaran sau khoảng 2 triệu năm nữa.', 'Chứng minh Vành đai Tiểu hành tinh không dày đặc như phim khoa học viễn tưởng mà có thể bay xuyên qua an toàn.'], quote: 'Bức thư tình đầu tiên của nhân loại gửi tới Ngân Hà.' },
+        { id: 'pioneer11', title: 'Pioneer 11', cat: 'comet', catLabel: 'Tàu liên sao #4', subtitle: 'Phóng 1973 · ~116 AU · Mở đường qua Sao Thổ', summary: 'Tàu vũ trụ đầu tiên trong lịch sử bay ngang qua vành đai Sao Thổ.', infobox: [['Ngày phóng', '06/04/1973 (NASA)'], ['Khoảng cách 2026', '~116 AU'], ['Vận tốc thoát', '~11,2 km/s (~2,36 AU/năm)'], ['Hướng bay', 'Chòm Thuẫn Bài (Scutum)'], ['Tín hiệu cuối cùng', '30/09/1995']], paragraphs: ['Mở đường an toàn xuyên qua mặt phẳng vành đai Sao Thổ năm 1979 để xác nhận quỹ đạo an toàn cho bộ đôi Voyager theo sau, đồng thời phát hiện vành đai F và 2 mặt trăng mới.'], facts: ['Cũng mang theo Tấm bảng vàng Pioneer giống Pioneer 10.'], quote: 'Đôi mắt tiên phong mở lối cho nhân loại.' },
+        { id: 'newhorizons', title: 'New Horizons', cat: 'comet', catLabel: 'Tàu liên sao #5', subtitle: 'Phóng 2006 · ~62 AU · Chinh phục Pluto & Arrokoth', summary: 'Tàu phóng nhanh nhất từng rời Trái Đất (16,26 km/s), vén màn bí ẩn Sao Diêm Vương & Vành đai Kuiper.', infobox: [['Ngày phóng', '19/01/2006 (NASA)'], ['Khoảng cách 2026', '~62 AU'], ['Vận tốc hiện tại', '~13,7 km/s (~2,90 AU/năm)'], ['Mục tiêu đã thăm', 'Sao Mộc · Pluto (2015) · Arrokoth (2019)'], ['Dự kiến ra liên sao', 'Thập niên 2040']], paragraphs: ['Bay vượt quỹ đạo Mặt Trăng chỉ sau 9 giờ (Apollo mất 3 ngày), New Horizons đã biến chấm sáng mờ nhòe Pluto thành một thế giới băng sống động với đồng bằng hình trái tim.', 'Ngày 01/01/2019, tàu bay qua vật thể hình người tuyết 486958 Arrokoth — vật thể xa nhất từng được nhân loại thám hiểm cận cảnh.'], facts: ['Mang theo một phần tro cốt của Clyde Tombaugh — nhà thiên văn học đã phát hiện ra Pluto năm 1930.'], quote: 'Biến chấm sáng mờ Pluto thành một thế giới sống động.' },
+        { id: 'moon', title: 'Mặt Trăng (The Moon)', cat: 'moon', catLabel: 'Vệ tinh Trái Đất', subtitle: '384.400 km · Chu kỳ 27,3 ngày · Đổ bộ Apollo 11', summary: 'Vệ tinh tự nhiên duy nhất của Trái Đất, ổn định độ nghiêng trục 23,4° và tạo thủy triều đại dương.', infobox: [['Khoảng cách TB', '384.400 km (~1,28 giây ánh sáng)'], ['Đường kính', '3.474 km (0,27× Trái Đất)'], ['Trọng lực bề mặt', '1,62 m/s² (1/6 Trái Đất)'], ['Nhiệt độ bề mặt', '-173°C (đêm) đến +127°C (ngày)'], ['Chu kỳ quỹ đạo', '27,32 ngày (khóa thủy triều)'], ['Đổ bộ lịch sử', 'Apollo 11 (20/07/1969) · 12 phi hành gia']], paragraphs: ['Hình thành khoảng 4,5 tỷ năm trước từ vụ va chạm khổng lồ giữa Trái Đất sơ khai và một tiền hành tinh cỡ Sao Hỏa mang tên Theia. Các mảnh vỡ nóng chảy bắn vào quỹ đạo và kết tụ thành Mặt Trăng.', 'Do khóa thủy triều, Mặt Trăng luôn quay đúng một mặt về phía Trái Đất; mặt khuất (Far Side) dày đặc hố va chạm và hầu như không có các biển bazan tối màu.'], facts: ['Đang trôi xa Trái Đất khoảng 3,8 cm mỗi năm (đo bằng tia laser bắn vào gương phản xạ do phi hành gia Apollo đặt lại).', 'Vì không có gió hay mưa, dấu chân của Neil Armstrong trên Biển Tĩnh Lặng sẽ còn nguyên vẹn hàng triệu năm.', 'Chương trình NASA Artemis đặt mục tiêu đưa con người trở lại cực Nam Mặt Trăng nơi có băng nước.'], quote: 'Mặt Trăng là bến cảng đầu tiên ngoài Trái Đất nơi con người đặt dấu chân.' },
+        { id: 'europa', title: 'Mặt Trăng Europa (Sao Mộc)', cat: 'moon', catLabel: 'Đại dương ngầm', subtitle: 'Vệ tinh băng · Ứng viên sự sống #1 Hệ Mặt Trời', summary: 'Bên dưới lớp vỏ băng nứt nẻ là đại dương nước lỏng mặn có lượng nước gấp đôi tất cả đại dương Trái Đất!', infobox: [['Hành tinh chủ', 'Sao Mộc (Jupiter)'], ['Đường kính', '3.122 km'], ['Trọng lực', '1,31 m/s² (0,134 g)'], ['Vỏ băng / Đại dương', 'Dày ~15–25 km / Sâu ~100 km'], ['Chu kỳ quay', '3,55 ngày'], ['Tàu thăm dò', 'NASA Europa Clipper (phóng 10/2024)']], paragraphs: ['Lực thủy triều từ Sao Mộc liên tục bóp nắn lõi đá của Europa, tạo ra nhiệt địa chất đủ duy trì một đại dương nước lỏng mặn khổng lồ tiếp xúc trực tiếp với đáy đá — môi trường lý tưởng cho miệng phun thủy nhiệt giống đáy biển Trái Đất.', 'Bề mặt Europa là một trong những bề mặt phẳng và trẻ nhất Hệ Mặt Trời, chằng chịt các đường nứt màu nâu đỏ (lineae) do vỏ băng dịch chuyển.'], facts: ['Tàu NASA Europa Clipper sẽ tới hệ Sao Mộc năm 2030 và thực hiện gần 50 chuyến bay sát để quét radar xuyên lớp băng.', 'Kính Hubble và JWST đã phát hiện dấu hiệu CO₂ bắt nguồn từ đại dương ngầm bên dưới.'], quote: 'Nếu có sự sống ngoài Trái Đất trong Hệ Mặt Trời, Europa là nơi đáng tìm kiếm nhất.' },
+        { id: 'io', title: 'Mặt Trăng Io (Sao Mộc)', cat: 'moon', catLabel: 'Thế giới núi lửa', subtitle: 'Hơn 400 núi lửa đang hoạt động · Cột phun cao 400 km', summary: 'Thiên thể có hoạt động địa chất dữ dội nhất Hệ Mặt Trời với những cột phun trào lưu huỳnh khổng lồ.', infobox: [['Hành tinh chủ', 'Sao Mộc'], ['Đường kính', '3.643 km'], ['Chu kỳ quay', '1,77 ngày'], ['Núi lửa hoạt động', '> 400 ngọn (Loki Patera, Pele...)'], ['Thủy triều đất liền', 'Vỏ đá dâng lên hạ xuống tới 100 mét!']], paragraphs: ['Bị kẹt trong cộng hưởng hấp dẫn 1:2:4 giữa Sao Mộc, Europa và Ganymede, lớp vỏ đá của Io bị kéo giãn lên xuống tới 100 mét mỗi vòng quay, làm nóng chảy bên trong thành đại dương magma.', 'Dung nham nóng tới 1.600°C liên tục phủ mới bề mặt nên Io gần như không có bất kỳ hố thiên thạch cổ nào.'], facts: ['Cột phun trào núi lửa trên Io bắn vật chất cao 300–500 km vào không gian, tạo thành vành plasma bao quanh Sao Mộc.', 'Tàu NASA Juno bay sát Io chỉ 1.500 km vào năm 2023–2024 chụp rõ hồ dung nham phát sáng Loki Patera.'], quote: 'Io chứng minh lực hấp dẫn có thể biến một mặt trăng nhỏ thành lò núi lửa vĩnh cửu.' },
+        { id: 'titan', title: 'Mặt Trăng Titan (Sao Thổ)', cat: 'moon', catLabel: 'Có sông hồ & khí quyển dày', subtitle: 'Lớn hơn cả Sao Thủy · Khí quyển Nitơ 1,45 atm', summary: 'Mặt trăng duy nhất có bầu khí quyển dày đặc và hệ thống mưa–sông–biển chất lỏng (metan & etan) trên bề mặt.', infobox: [['Hành tinh chủ', 'Sao Thổ (Saturn)'], ['Đường kính', '5.150 km (lớn hơn Sao Thủy)'], ['Khí quyển', '94,2% Nitơ · 5,6% Metan (1,45 atm)'], ['Nhiệt độ bề mặt', '-179°C'], ['Biển lớn nhất', 'Kraken Mare (lớn hơn Biển Caspi)'], ['Tàu đổ bộ', 'ESA Huygens (2005) & NASA Dragonfly (2034)']], paragraphs: ['Titan có chu trình thủy văn giống hệt Trái Đất với mây, mưa, sông ngòi, châu thổ và biển lớn — nhưng ở -179°C, đá tảng là băng nước cứng như thép, còn chất lỏng là metan và etan hóa lỏng.', 'Nhờ trọng lực yếu (0,14 g) và khí quyển dày gấp 1,45 lần Trái Đất, một người đeo đôi cánh giả trên Titan có thể tự vỗ cánh bay lượn!'], facts: ['Tàu đổ bộ Huygens (2005) là cú hạ cánh xa nhất lịch sử nhân loại ở vùng ngoài Hệ Mặt Trời.', 'NASA sẽ phóng trực thăng hạt nhân 8 cánh Dragonfly bay khám phá các cồn cát hữu cơ trên Titan vào năm 2028 (tới nơi 2034).'], quote: 'Titan là một Trái Đất nguyên thủy bị đóng băng sâu trong thời gian.' },
+        { id: 'eris', title: 'Eris (Hành tinh lùn)', cat: 'dwarf', catLabel: 'Hành tinh lùn nặng nhất', subtitle: '67,8 AU · Chu kỳ 559 năm · Quỹ đạo nghiêng 44°', summary: 'Phát hiện năm 2005 nặng hơn Pluto 27% — nguyên nhân trực tiếp khiến IAU định nghĩa lại khái niệm "hành tinh".', infobox: [['Khoảng cách TB', '67,8 AU (38 – 98 AU)'], ['Đường kính', '2.326 km'], ['Chu kỳ quỹ đạo', '559 năm'], ['Độ nghiêng quỹ đạo', '44,0°'], ['Vệ tinh', '1 (Dysnomia)']], paragraphs: ['Bề mặt Eris phủ băng nitơ và metan trắng tinh, phản chiếu tới 96% ánh sáng Mặt Trời — một trong những thiên thể sáng phản xạ nhất Hệ Mặt Trời.'], facts: ['Tên đặt theo nữ thần bất hòa Eris của Hy Lạp vì cuộc tranh cãi dữ dội khiến Pluto bị hạ cấp năm 2006.'], quote: 'Eris đã buộc nhân loại phải nhìn nhận lại cấu trúc thực sự của vùng rìa Hệ Mặt Trời.' },
+        { id: 'jwst', title: 'Kính James Webb (JWST)', cat: 'comet', catLabel: 'Kính thiên văn L2', subtitle: 'Điểm Lagrange L2 · Cách Trái Đất 1,5 triệu km', summary: 'Kính thiên văn không gian hồng ngoại mạnh nhất lịch sử với 18 mảnh gương vàng 6,5m nhìn ngược về buổi bình minh vũ trụ.', infobox: [['Ngày phóng', '25/12/2021 (NASA / ESA / CSA)'], ['Vị trí quỹ đạo', 'Quỹ đạo Halo quanh điểm L2 (1,5 triệu km)'], ['Gương chính', '18 mảnh Beryllium mạ vàng · Đường kính 6,5m'], ['Tấm chắn nắng', '5 lớp Kapton (21 × 14m · giảm 300°C)'], ['Nhiệt độ hoạt động', '-233°C (40 K) · Máy MIRI xuống -266°C'], ['Chi phí / Tuổi thọ', '~10 tỷ USD · Dự kiến > 20 năm']], paragraphs: ['Nhờ tên lửa Ariane 5 phóng chuẩn xác gần như tuyệt đối, JWST tiết kiệm được lượng nhiên liệu đủ hoạt động hơn 20 năm thay vì 10 năm như thiết kế ban đầu.', 'Vì nhìn trong dải hồng ngoại, JWST có thể xuyên qua các đám mây bụi dày đặc để thấy sao mới sinh và bắt được ánh sáng bị giãn đỏ từ những thiên hà đầu tiên hình thành chỉ ~290 triệu năm sau Big Bang.'], facts: ['Độ nhạy đủ để phát hiện dấu nhiệt của một con ong nghệ bay ở khoảng cách bằng từ Trái Đất tới Mặt Trăng!', 'Đã phát hiện các thiên hà cổ nhất lịch sử (JADES-GS-z14-0) và phân tích khí quyển ngoại hành tinh K2-18b, WASP-39b.'], quote: 'James Webb là cỗ máy thời gian cho phép chúng ta chứng kiến buổi bình minh của vũ trụ.' },
+        { id: 'parker', title: 'Tàu Parker Solar Probe', cat: 'comet', catLabel: 'Vật thể nhanh nhất lịch sử', subtitle: 'Chạm vào nhật hoa Mặt Trời · 692.000 km/h!', summary: 'Con tàu đầu tiên "chạm vào Mặt Trời", đạt vận tốc kỷ lục ~692.000 km/h (~192 km/s) — vật thể nhân tạo nhanh nhất lịch sử!', infobox: [['Ngày phóng', '12/08/2018 (NASA)'], ['Tốc độ kỷ lục', '692.000 km/h (~192 km/s · 0,064% c)'], ['Khoảng cách sát nhất', '6,1 triệu km tới bề mặt Mặt Trời (24/12/2024)'], ['Lá chắn nhiệt TPS', 'Carbon-Carbon dày 11,4 cm · Chịu 1.400°C'], ['Mục tiêu khoa học', 'Giải mã nhiệt độ nhật hoa & gió Mặt Trời']], paragraphs: ['Dùng 7 lần hỗ trợ hấp dẫn của Sao Kim để thu hẹp dần quỹ đạo, ngày 24/12/2024 Parker Solar Probe đã lao sát bề mặt Mặt Trời chỉ 6,1 triệu km (chưa bằng 9 lần bán kính Mặt Trời) mà vẫn hoạt động hoàn hảo.', 'Phía trước lá chắn nhiệt nóng rực ~1.400°C nhưng ngay phía sau lá chắn, khoang thiết bị điện tử vẫn mát dịu ở mức ~30°C!'], facts: ['Ở tốc độ đỉnh điểm, tàu có thể bay từ Hà Nội sang New York chỉ trong ~1 phút!', 'Là con tàu NASA đầu tiên trong lịch sử được đặt tên theo một nhà khoa học còn sống (GS. Eugene Parker).'], quote: 'Parker Solar Probe đã hiện thực hóa giấc mơ bay thẳng vào bầu khí quyển của một ngôi sao.' },
+        // --- 20 SOLAR SYSTEM MOONS, DWARFS, COMETS & SPACECRAFT ---
+        { id: 'phobos', title: 'Mặt Trăng Phobos (Sao Hỏa)', cat: 'moon', catLabel: 'Mặt Trăng sắp bị xé nát', subtitle: 'Cách Sao Hỏa 6,000 km · Chu kỳ 7h 39m', summary: 'Mặt trăng lớn hơn trong 2 vệ tinh của Sao Hỏa, quay nhanh hơn cả tự quay của Sao Hỏa nên mọc ở hướng Tây!', infobox: [['Hành tinh chủ', 'Sao Hỏa'], ['Đường kính TB', '22.5 km'], ['Kết cục', 'Vỡ thành vành đai sau ~50 triệu năm']], paragraphs: ['Phobos đang rơi dần về phía Sao Hỏa 1.8 mét mỗi thế kỷ và sẽ bị lực thủy triều xé thành một vành đai đá.'], facts: ['Hố va chạm Stickney chiếm gần nửa chiều ngang của cả Mặt Trăng này.'], quote: 'Phobos là lời nhắc rằng ngay cả mặt trăng cũng có tuổi thọ.' },
+        { id: 'deimos', title: 'Mặt Trăng Deimos (Sao Hỏa)', cat: 'moon', catLabel: 'Vệ tinh nhỏ Sao Hỏa', subtitle: 'Đường kính 12.4 km · Chu kỳ 30.3 giờ', summary: 'Vệ tinh nhỏ hơn và xa hơn của Sao Hỏa, có hình dáng giống một tiểu hành tinh bị bắt giữ.', infobox: [['Hành tinh chủ', 'Sao Hỏa'], ['Đường kính TB', '12.4 km'], ['Chu kỳ quay', '30.3 giờ']], paragraphs: ['Từ bề mặt Sao Hỏa, Deimos chỉ sáng như một ngôi sao cỡ Sao Kim chứ không lớn như Mặt Trăng của Trái Đất.'], facts: ['Tên Phobos & Deimos nghĩa là "Nỗi Sợ" và "Kinh Hoàng" trong thần thoại Hy Lạp.'], quote: 'Hai vệ tinh nhỏ bé của Sao Hỏa có thể là món quà từ Vành đai Tiểu hành tinh.' },
+        { id: 'ganymede', title: 'Mặt Trăng Ganymede (Sao Mộc)', cat: 'moon', catLabel: 'Mặt Trăng lớn nhất Hệ', subtitle: 'Lớn hơn cả Sao Thủy · Có từ trường riêng!', summary: 'Vệ tinh tự nhiên lớn nhất Hệ Mặt Trời và là mặt trăng DUY NHẤT có từ trường nội sinh tạo ra cực quang!', infobox: [['Hành tinh chủ', 'Sao Mộc'], ['Đường kính', '5,268 km (lớn hơn Sao Thủy)'], ['Tàu thăm dò', 'ESA JUICE (phóng 2023)']], paragraphs: ['Bên dưới lớp vỏ băng dày của Ganymede là đại dương nước mặn ngầm lớn hơn tất cả đại dương Trái Đất cộng lại.'], facts: ['Nếu quay quanh Mặt Trời thay vì Sao Mộc, Ganymede sẽ được xếp là một hành tinh thực thụ.'], quote: 'Ganymede chứng minh những mặt trăng có thể vĩ đại không kém gì hành tinh.' },
+        { id: 'callisto', title: 'Mặt Trăng Callisto (Sao Mộc)', cat: 'moon', catLabel: 'Bề mặt cổ nhất Hệ Mặt Trời', subtitle: 'Đường kính 4,821 km · Chu kỳ 16.7 ngày', summary: 'Thiên thể nhiều hố thiên thạch nhất Hệ Mặt Trời — bề mặt đóng băng cổ đại gần như nguyên vẹn suốt 4 tỷ năm.', infobox: [['Hành tinh chủ', 'Sao Mộc'], ['Đường kính', '4,821 km'], ['Bức xạ', 'Thấp nhất trong 4 vệ tinh Galilei']], paragraphs: ['Vì nằm ngoài vành đai bức xạ chết người của Sao Mộc, Callisto được NASA coi là vị trí an toàn nhất để xây căn cứ khám phá hệ Sao Mộc.'], facts: ['Sở hữu bồn địa va chạm đa vòng Valhalla rộng tới 3,800 km.'], quote: 'Callisto là cuốn biên niên sử băng đá lưu giữ mọi vết sẹo của Hệ Mặt Trời sơ khai.' },
+        { id: 'enceladus', title: 'Mặt Trăng Enceladus (Sao Thổ)', cat: 'moon', catLabel: 'Mạch nước ngầm vũ trụ', subtitle: 'Đường kính 504 km · Phun băng giàu chất hữu cơ', summary: 'Quả cầu băng trắng tinh phản chiếu gần 100% ánh nắng, phun ra hàng trăm cột mạch nước ngầm từ cực Nam vào không gian!', infobox: [['Hành tinh chủ', 'Sao Thổ'], ['Đường kính', '504 km'], ['Tàu khám phá', 'Cassini bay xuyên qua cột phun!']], paragraphs: ['Tàu Cassini phát hiện các cột phun của Enceladus chứa nước lỏng, muối, hydro phân tử và các hợp chất hữu cơ phức tạp — đủ mọi thành phần cho sự sống!'], facts: ['Chính các mạch phun băng từ Enceladus đã tạo nên vành đai E mờ ảo của Sao Thổ.'], quote: 'Enceladus đang hào phóng bắn mẫu đại dương ngầm của nó thẳng lên không gian cho chúng ta lấy mẫu.' },
+        { id: 'miranda', title: 'Mặt Trăng Miranda (Sao Thiên Vương)', cat: 'moon', catLabel: 'Vách đá cao 20 km!', subtitle: 'Verona Rupes · Vách băng cao nhất Hệ Mặt Trời', summary: 'Mặt trăng nhỏ nhưng sở hữu địa hình chắp vá kỳ dị nhất và vách đá Verona Rupes cao tới 20 km (gấp 10 lần Grand Canyon)!', infobox: [['Hành tinh chủ', 'Sao Thiên Vương'], ['Vách đá cao nhất', 'Verona Rupes (~20 km)'], ['Tàu thăm dò', 'Voyager 2 (1986)']], paragraphs: ['Do trọng lực rất yếu, nếu bạn thả một hòn đá từ đỉnh Verona Rupes, nó sẽ mất tới 12 phút mới chạm đáy!'], facts: ['Nhiều nhà khoa học tin Miranda từng bị vỡ tan rồi ghép lại bởi lực hấp dẫn.'], quote: 'Miranda trông như một bức tranh ghép hình vũ trụ bị lắp ngược.' },
+        { id: 'triton', title: 'Mặt Trăng Triton (Sao Hải Vương)', cat: 'moon', catLabel: 'Quay ngược chiều & Mạch Nitơ', subtitle: 'Nhiệt độ -235°C · Bị bắt giữ từ Vành đai Kuiper', summary: 'Mặt trăng lớn duy nhất quay NGƯỢC CHIỀU tự quay của hành tinh chủ — chứng tỏ nó từng là một hành tinh lùn giống Pluto bị Sao Hải Vương bắt giữ!', infobox: [['Hành tinh chủ', 'Sao Hải Vương'], ['Đường kính', '2,707 km'], ['Quỹ đạo', 'Ngược chiều (Retrograde)']], paragraphs: ['Voyager 2 phát hiện các mạch phun nitơ tối cao 8 km và địa hình "vỏ dưa lưới" độc nhất vô nhị trên bề mặt đóng băng -235°C.'], facts: ['Đang xoắn dần vào Sao Hải Vương và sẽ vỡ thành một hệ vành đai ngoạn mục sau ~3.6 tỷ năm.'], quote: 'Triton là người anh em song sinh của Pluto đã bị Sao Hải Vương giữ làm tù binh hấp dẫn.' },
+        { id: 'haumea', title: 'Hành tinh lùn Haumea', cat: 'dwarf', catLabel: 'Hình quả bóng bầu dục + Vành đai', subtitle: '43.1 AU · Tự quay chỉ 3.9 giờ!', summary: 'Hành tinh lùn quay nhanh nhất Hệ Mặt Trời (1 ngày chỉ 3.9 giờ!), bị lực ly tâm kéo dẹt thành hình quả bóng bầu dục và có cả vành đai riêng!', infobox: [['Khoảng cách TB', '43.1 AU'], ['Độ dài 1 ngày', '3.9 giờ (nhanh nhất!)'], ['Đặc biệt', 'Sở hữu vành đai + 2 mặt trăng']], paragraphs: ['Bề mặt Haumea phủ băng nước kết tinh sáng bóng, là kết quả của một vụ va chạm cực mạnh thời sơ khai.'], facts: ['Là vật thể ngoài Sao Hải Vương đầu tiên được phát hiện có vành đai riêng (2017).'], quote: 'Haumea xoay điên cuồng đến mức tự kéo dãn chính mình thành hình quả trứng băng.' },
+        { id: 'makemake', title: 'Hành tinh lùn Makemake', cat: 'dwarf', catLabel: 'Thế giới băng đỏ Kuiper', subtitle: '45.4 AU · Chu kỳ 306 năm', summary: 'Thiên thể sáng thứ hai trong Vành đai Kuiper (chỉ sau Pluto), phủ đầy băng metan và etan màu nâu đỏ.', infobox: [['Khoảng cách TB', '45.4 AU'], ['Đường kính', '~1,430 km'], ['Vệ tinh', '1 (MK2)']], paragraphs: ['Được đặt tên theo vị thần sáng tạo của người Rapa Nui trên Đảo Phục Sinh.'], facts: ['Nhiệt độ bề mặt lạnh buốt khoảng -240°C.'], quote: 'Ở rìa 45 AU, Mặt Trời chỉ còn sáng hơn Trăng tròn một chút.' },
+        { id: 'vesta', title: 'Tiểu hành tinh 4 Vesta', cat: 'dwarf', catLabel: 'Tiền hành tinh nguyên thủy', subtitle: '2.36 AU · Đỉnh núi cao 22 km', summary: 'Thiên thể lớn thứ 2 Vành đai Tiểu hành tinh với lõi sắt–niken phân tầng giống hành tinh và hố va chạm Rheasilvia khổng lồ.', infobox: [['Khoảng cách', '2.36 AU'], ['Đường kính', '525 km'], ['Tàu thăm dò', 'NASA Dawn (2011–2012)']], paragraphs: ['Đỉnh trung tâm trong hố Rheasilvia ở cực Nam Vesta cao ~22 km — ngang ngửa Olympus Mons trên Sao Hỏa!'], facts: ['Khoảng 6% số thiên thạch rơi xuống Trái Đất có nguồn gốc trực tiếp từ Vesta.'], quote: 'Vesta là một hành tinh đang hình thành dở dang bị Sao Mộc chặn đứng sự phát triển.' },
+        { id: 'bennu', title: 'Tiểu hành tinh 101955 Bennu', cat: 'dwarf', catLabel: 'Mẫu vật OSIRIS-REx', subtitle: '1.13 AU · Đường kính 490m', summary: 'Tiểu hành tinh gần Trái Đất giàu carbon cổ đại — tàu NASA OSIRIS-REx đã hạ cánh lấy 121.6 gram mẫu đất mang về Trái Đất năm 2023!', infobox: [['Đường kính', '~490 mét'], ['Lấy mẫu', 'OSIRIS-REx (trả mẫu 09/2023)'], ['Thành phần', 'Giàu carbon, nước & hợp chất hữu cơ']], paragraphs: ['Mẫu đất Bennu chứa đầy các phân tử hữu cơ tiền sự sống và khoáng chất hình thành trong nước — bằng chứng mạnh mẽ rằng tiểu hành tinh đã gieo mầm sự sống lên Trái Đất.'], facts: ['Có xác suất nhỏ (~1/2,700) va chạm Trái Đất vào ngày 24/09/2182.'], quote: 'Cầm trên tay hạt bụi của Bennu là chạm vào vật liệu nguyên thủy từ ngày đầu tiên của Hệ Mặt Trời.' },
+        { id: 'halebopp', title: 'Sao chổi Hale-Bopp (C/1995 O1)', cat: 'comet', catLabel: 'Đại Sao Chổi 1997', subtitle: 'Đuôi kép rực rỡ · Thấy bằng mắt thường 18 tháng', summary: 'Một trong những sao chổi sáng và nổi tiếng nhất thế kỷ 20 với nhân băng khổng lồ ~60 km và cặp đuôi xanh–vàng tuyệt đẹp.', infobox: [['Chu kỳ quỹ đạo', '~2,533 năm'], ['Đường kính nhân', '~60 km (gấp 4× Halley)'], ['Xuất hiện rực rỡ', 'Năm 1996 – 1997']], paragraphs: ['Hale-Bopp là sao chổi đầu tiên được phát hiện có đuôi thứ ba làm từ nguyên tử Natri trung hòa ngoài đuôi ion xanh và đuôi bụi vàng.'], facts: ['Sẽ trở lại vùng trong Hệ Mặt Trời vào khoảng năm 4385.'], quote: 'Hale-Bopp đã mang lại cho cả một thế hệ ký ức khó quên về vẻ đẹp của bầu trời đêm.' },
+        { id: 'neowise', title: 'Sao chổi NEOWISE (C/2020 F3)', cat: 'comet', catLabel: 'Sao chổi đẹp nhất 2020', subtitle: 'Chu kỳ ~6,800 năm · Đuôi đôi sắc nét', summary: 'Sao chổi sáng nhất Bắc bán cầu kể từ Hale-Bopp, tạo nên hàng nghìn bức ảnh bầu trời đêm tuyệt mỹ mùa hè năm 2020.', infobox: [['Phát hiện', '27/03/2020 (Kính NEOWISE)'], ['Cận nhật', '0.29 AU (sát hơn Sao Thủy)'], ['Chu kỳ mới', '~6,800 năm']], paragraphs: ['Sống sót qua cú bay sát Mặt Trời, NEOWISE bung ra cặp đuôi bụi cong vàng ấm và đuôi ion xanh lam thẳng tắp tuyệt đẹp.'], facts: ['Được các phi hành gia trên Trạm Vũ trụ ISS chụp lại ngay phía trên đường chân trời Trái Đất.'], quote: 'Giữa năm 2020 đầy biến động, NEOWISE lặng lẽ vẽ một vệt sáng vĩnh cửu trên bầu trời.' },
+        { id: 'comet67p', title: 'Sao chổi 67P (Rosetta / Philae)', cat: 'comet', catLabel: 'Sao chổi đầu tiên có tàu đáp', subtitle: 'Chu kỳ 6.45 năm · Hình chú vịt cao su', summary: 'Sao chổi đầu tiên trong lịch sử nhân loại có tàu vũ trụ bay đồng hành và thả tàu đổ bộ Philae đáp thẳng lên bề mặt năm 2014!', infobox: [['Chu kỳ quỹ đạo', '6.45 năm'], ['Kích thước', '~4.3 × 4.1 km (2 thùy)'], ['Sứ mệnh lịch sử', 'ESA Rosetta & Philae (2014–2016)']], paragraphs: ['Rosetta phát hiện các phân tử axit amin Glycine và Phốt-pho — những viên gạch thiết yếu của DNA — ngay trong lớp khí bao quanh 67P.'], facts: ['Phát hiện nước trên 67P có tỷ lệ Deuterium khác nước đại dương Trái Đất.'], quote: 'Đáp lên một tảng băng đang lao đi 135,000 km/h là một trong những kỳ tích táo bạo nhất của khoa học.' },
+        { id: 'oumuamua', title: "Khách liên sao 1I/'Oumuamua", cat: 'comet', catLabel: 'Vật thể liên sao đầu tiên', subtitle: 'Đến từ ngoài Hệ Mặt Trời · Hình điếu xì gà', summary: 'Vật thể đầu tiên từ một hệ sao khác được phát hiện bay xuyên qua Hệ Mặt Trời (10/2017) rồi lao vút trở lại không gian liên sao!', infobox: [['Phát hiện', '19/10/2017 (Pan-STARRS, Hawaii)'], ['Hình dáng', 'Thuôn dài (~400 × 40m)'], ['Vận tốc thoát', '~26.3 km/s (Hyperbolic)']], paragraphs: ['Tên gọi trong tiếng Hawaii nghĩa là "Người trinh sát đến từ phương xa". Nó tăng tốc nhẹ khi rời Mặt Trời mà không có đuôi bụi rõ rệt, gây ra vô số tranh luận khoa học sôi nổi.'], facts: ['Đã vĩnh viễn rời khỏi vùng hành tinh và đang hướng về chòm Phi Mã (Pegasus).'], quote: "'Oumuamua là lời chào bất ngờ từ một hệ mặt trời xa xôi nào đó trong Ngân Hà." },
+        { id: 'iss', title: 'Trạm Vũ trụ Quốc tế (ISS)', cat: 'comet', catLabel: 'Tiền đồn nhân loại', subtitle: 'Độ cao 408 km · 27.600 km/h (16 bình minh/ngày)', summary: 'Phòng thí nghiệm không gian lớn nhất nhân loại từng xây dựng, nơi con người sống liên tục ngoài Trái Đất suốt hơn 25 năm!', infobox: [['Phóng module đầu tiên', '20/11/1998 (Zarya)'], ['Độ cao quỹ đạo', '~408 km'], ['Vận tốc', '7,66 km/s (~27.600 km/h)'], ['1 vòng quanh Trái Đất', '92 phút (16 bình minh/ngày)'], ['Kích thước / Khối lượng', '109 × 73 m · ~420 tấn'], ['Đối tác', 'NASA · Roscosmos · ESA · JAXA · CSA']], paragraphs: ['ISS là công trình đắt giá và phức tạp nhất từng lắp ráp ngoài không gian, thực hiện hơn 3.000 thí nghiệm sinh học, y học, vật liệu và quan sát Trái Đất trong môi trường vi trọng lực.'], facts: ['Kích thước tương đương một sân bóng đá; nhìn thấy bằng mắt thường như ngôi sao sáng thứ 3 bầu trời đêm.', 'Dự kiến sẽ được hạ quỹ đạo có kiểm soát xuống Điểm Nemo (Nam Thái Bình Dương) khoảng năm 2030.'], quote: 'ISS là bằng chứng đẹp nhất cho thấy khi các quốc gia hợp tác, chúng ta có thể xây dựng một ngôi nhà giữa bầu trời.' },
+        { id: 'hubble', title: 'Kính thiên văn Hubble (HST)', cat: 'comet', catLabel: 'Đôi mắt huyền thoại của nhân loại', subtitle: 'Phóng 24/04/1990 · Độ cao 535 km', summary: 'Suốt hơn 35 năm hoạt động, Hubble đã chụp hơn 1,5 triệu bức ảnh, xác định tuổi vũ trụ (13,8 tỷ năm) và chụp Cột Sáng Tạo.', infobox: [['Ngày phóng', '24/04/1990 (NASA / ESA)'], ['Độ cao quỹ đạo', '~535 km'], ['Gương chính', '2,4 mét (quang học + tử ngoại + hồng ngoại gần)'], ['Số bài báo khoa học', '> 21.000 công trình bình duyệt'], ['Khám phá vĩ đại', 'Tuổi vũ trụ 13,8 tỷ năm · Năng lượng tối · Deep Field']], paragraphs: ['Bức ảnh Hubble Ultra Deep Field chỉ nhìn vào một khoảng trời tối đen bé bằng hạt cát nhưng hé lộ tới 10.000 thiên hà xa xôi trải dài hàng tỷ năm ánh sáng!'], facts: ['Từng được các phi hành gia Tàu Con Thoi bay lên sửa chữa và nâng cấp 5 lần ngoài không gian.', 'Giúp đo hằng số giãn nở Hubble và chứng minh hầu hết thiên hà lớn đều có hố đen siêu khối lượng ở tâm.'], quote: 'Hubble đã biến những chấm sáng mờ thành những bức tranh vĩ đại thay đổi vĩnh viễn nhận thức của loài người.' },
+        { id: 'juno', title: 'Tàu vũ trụ NASA Juno', cat: 'comet', catLabel: 'Thám hiểm Sao Mộc', subtitle: 'Quỹ đạo cực quanh Sao Mộc · Phóng 2011', summary: 'Tàu vũ trụ chạy bằng năng lượng mặt trời xa Mặt Trời nhất lịch sử, bay sát xuyên qua các cực của Sao Mộc.', infobox: [['Phóng / Tới Sao Mộc', '05/08/2011 / 04/07/2016'], ['Nguồn điện', '3 cánh pin mặt trời dài 9m'], ['Khám phá nổi bật', 'Lõi mờ của Sao Mộc · Bão lục giác hai cực · Bay sát Io & Europa']], paragraphs: ['Juno đã bay sát qua Ganymede, Europa và Io, gửi về những hình ảnh núi lửa phun trào và mây xoáy Sao Mộc sắc nét nhất từ trước tới nay.'], facts: ['Được trang bị hầm titan dày để bảo vệ máy tính khỏi bức xạ cực mạnh quanh Sao Mộc.'], quote: 'Juno đang vén bức màn mây dày để nhìn thẳng vào trái tim của gã khổng lồ Sao Mộc.' }
+      ];
+
+      // Wiki UI
+      const wikiDrawer = document.getElementById('wiki-drawer');
+      const wikiBody = document.getElementById('wiki-body');
+      const wikiSearch = document.getElementById('wiki-search');
+      const wikiSearchBar = document.getElementById('wiki-search-bar');
+      const btnWikiIndex = document.getElementById('btn-wiki-index');
+      let currentCat = 'all';
+
+      let currentLang = localStorage.getItem('space3d_lang') || 'vi';
+      let currentArticleId = null;
+      const I18N_SS = {
+        vi: {
+          mainTitle: 'HỆ MẶT TRỜI 3D',
+          liveTxt: 'THỰC TẾ',
+          modeNormal: 'HỆ MẶT TRỜI // LỊCH THIÊN VĂN J2000',
+          sub: 'Kéo: xoay 360° · Chuột phải: Di chuyển · Cuộn: Thu phóng · Phím H: Toàn màn hình',
+          kDate: 'THỜI GIAN', kSel: 'ĐANG CHỌN', kAu: 'KHOẢNG CÁCH TB', kPer: 'CHU KỲ QUỸ ĐẠO', kLon: 'KINH ĐỘ NHẬT TÂM λ', kPerf: 'HIỆU NĂNG GPU',
+          cinemaBtn: 'Toàn màn hình', cinemaExit: 'Thoát toàn màn hình (H)',
+          wikiTag: 'BÁCH KHOA HỆ MẶT TRỜI',
+          wikiTitle: 'Hành tinh, Mặt Trăng, Sao chổi & Tàu',
+          wikiBack: '← Mục lục',
+          searchPh: 'Tìm Mặt Trời, Trái Đất, Europa, JWST, Halley...',
+          cats: { all: 'Tất cả', planet: 'Hành tinh', moon: 'Mặt Trăng', dwarf: 'Hành tinh lùn', comet: 'Sao chổi & Tàu' },
+          modes: { normal: 'Chế độ: Quỹ đạo chuẩn (J2000)', vortex: 'Chế độ: Xoắn ốc Thiên hà 60°', gravity: 'Chế độ: Không–Thời Gian (Einstein)', spiro: 'Chế độ: Vũ Điệu Hoa (Trái Đất–Kim)', light: 'Chế độ: Sóng Ánh Sáng (c)', habitable: 'Chế độ: Vùng Sự Sống & Đường Băng', ancient: 'Chế độ: Sao Cổ Đại & Bắc Đẩu' },
+          orbit: 'Quỹ đạo', mwLink: '← Ngân Hà', flyBtn: '🎯 Khóa camera 3D',
+          speed: { '1': 'Tốc độ: 1× Thời gian thực', '60': 'Tốc độ: 1 Phút/s', '3600': 'Tốc độ: 1 Giờ/s', '86400': 'Tốc độ: 1 Ngày/s', '604800': 'Tốc độ: 1 Tuần/s', '2592000': 'Tốc độ: 1 Tháng/s', '31557600': 'Tốc độ: 1 Năm/s', '315576000': 'Tốc độ: 10 Năm/s', '0': 'Tốc độ: Tạm dừng', 'custom': '⚙ Tốc độ tùy ý...' },
+          infobox: 'Thông số thiên văn', overview: 'Tổng quan', facts: 'Điểm nổi bật',
+          quoteAttr: '— Góc nhìn Vũ trụ · Neil deGrasse Tyson'
+        },
+        en: {
+          mainTitle: 'SOLAR SYSTEM 3D',
+          liveTxt: 'LIVE',
+          modeNormal: 'SOL SYSTEM // J2000 PLANAR EPHEMERIS',
+          sub: 'Drag: 360° Orbit · Right-drag: Pan · Scroll: Zoom · H: Cinema',
+          kDate: 'EPOCH / TIME', kSel: 'TARGET LOCK', kAu: 'HELIOCENTRIC DIST', kPer: 'ORBITAL PERIOD', kLon: 'ECLIPTIC LON λ', kPerf: 'GPU RENDER',
+          cinemaBtn: 'Cinema', cinemaExit: 'Exit Cinema Mode (H)',
+          wikiTag: 'ASTRO-WIKI // SOLAR SYSTEM',
+          wikiTitle: 'Planets, Moons, Comets & Probes',
+          wikiBack: '← Index',
+          searchPh: 'Search Sun, Earth, Europa, JWST, Halley, Voyager...',
+          cats: { all: 'All', planet: 'Planets', moon: 'Moons', dwarf: 'Dwarf Planets', comet: 'Comets & Probes' },
+          modes: { normal: 'Mode: Planar (J2000)', vortex: 'Mode: Helical Vortex 60°', gravity: 'Mode: Einstein Gravity Well', spiro: 'Mode: Earth–Venus Spirograph', light: 'Mode: Speed of Light Pulse (c)', habitable: 'Mode: Habitable Zone & Frost Line', ancient: 'Mode: Ancient Stars & Polaris' },
+          orbit: 'Orbits', mwLink: '← Milky Way', flyBtn: '🎯 Lock 3D Camera',
+          speed: { '1': 'Speed: 1× Realtime', '60': 'Speed: 1 Min/s', '3600': 'Speed: 1 Hr/s', '86400': 'Speed: 1 Day/s', '604800': 'Speed: 1 Wk/s', '2592000': 'Speed: 1 Mo/s', '31557600': 'Speed: 1 Yr/s', '315576000': 'Speed: 10 Yr/s', '0': 'Speed: Paused', 'custom': '⚙ Custom Speed...' },
+          infobox: 'Astronomical Data', overview: 'Overview', facts: 'Highlights',
+          quoteAttr: '— Cosmic Perspective · Neil deGrasse Tyson'
+        }
+      };
+
+      function applyLanguageSS() {
+        const L = I18N_SS[currentLang];
+        document.documentElement.lang = currentLang;
+        document.getElementById('btn-lang').textContent = currentLang.toUpperCase();
+        document.getElementById('ui-main-title').textContent = L.mainTitle;
+        document.getElementById('ui-live-txt').textContent = L.liveTxt;
+        if (activeMode === 'normal') uiModeTag.textContent = L.modeNormal;
+        document.querySelector('.hud-top-left .sub').textContent = L.sub;
+        document.getElementById('k-date').textContent = L.kDate;
+        document.getElementById('k-sel').textContent = L.kSel;
+        document.getElementById('k-au').textContent = L.kAu;
+        document.getElementById('k-per').textContent = L.kPer;
+        document.getElementById('k-lon').textContent = L.kLon;
+        document.getElementById('k-perf').textContent = L.kPerf;
+        document.getElementById('btn-cinema').textContent = L.cinemaBtn;
+        document.getElementById('cinema-exit').textContent = L.cinemaExit;
+        document.querySelector('.wiki-header .sys-tag').textContent = L.wikiTag;
+        document.querySelector('.wiki-header div > div:nth-child(2)').textContent = L.wikiTitle;
+        document.getElementById('btn-wiki-index').textContent = L.wikiBack;
+        wikiSearch.placeholder = L.searchPh;
+        document.querySelectorAll('#wiki-cats button').forEach(b => { if (L.cats[b.dataset.cat]) b.textContent = L.cats[b.dataset.cat]; });
+        Array.from(document.getElementById('sel-mode').options).forEach(o => { if (L.modes[o.value]) o.textContent = L.modes[o.value]; });
+        Array.from(document.getElementById('sel-speed').options).forEach(o => { if (L.speed[o.value]) o.textContent = L.speed[o.value]; });
+        document.getElementById('btn-toggle-orbit').textContent = L.orbit;
+        document.getElementById('link-mw').textContent = L.mwLink;
+        if (currentArticleId) openWikiArticle(currentArticleId);
+        else renderWikiIndex();
+      }
+      document.getElementById('btn-lang').onclick = () => {
+        currentLang = currentLang === 'vi' ? 'en' : 'vi';
+        localStorage.setItem('space3d_lang', currentLang);
+        applyLanguageSS();
+      };
+
+      function renderWikiIndex() {
+        currentArticleId = null;
+        wikiSearchBar.style.display = 'flex';
+        btnWikiIndex.style.display = 'none';
+        const q = wikiSearch.value.trim().toLowerCase();
+        const filtered = WIKI_DB.filter(x => (currentCat === 'all' || x.cat === currentCat) && (!q || x.title.toLowerCase().includes(q) || x.summary.toLowerCase().includes(q)));
+        wikiBody.innerHTML = `<div class="wiki-list">${filtered.map(x => `
+          <div class="wiki-item" data-id="${x.id}">
+            <div class="wiki-item-top"><span class="wiki-item-title">${x.title}</span><span class="wiki-item-cat">${x.catLabel}</span></div>
+            <div class="wiki-item-desc">${x.summary}</div>
+          </div>
+        `).join('') || '<div class="sub">No matches found.</div>'}</div>`;
+        wikiBody.querySelectorAll('.wiki-item').forEach(el => {
+          el.onclick = () => { selectBody(el.dataset.id, true); openWikiArticle(el.dataset.id); };
+        });
+      }
+
+      function openWikiArticle(id) {
+        const item = WIKI_DB.find(x => x.id === id);
+        if (!item) return;
+        currentArticleId = id;
+        const L = I18N_SS[currentLang];
+        const sc = EARTH_SCALE[id];
+        const scaleHtml = sc ? `
+          <div class="wiki-scale-grid">
+            <div class="wiki-scale-card">
+              <div class="wiki-scale-k">${currentLang === 'vi' ? 'Nặng 60 kg trên Trái Đất' : '60 kg on Earth weighs'}</div>
+              <div class="wiki-scale-v">${(60 * sc.g).toFixed(sc.g < 0.2 ? 1 : 0)} kg (${sc.g} g)</div>
+            </div>
+            <div class="wiki-scale-card">
+              <div class="wiki-scale-k">${currentLang === 'vi' ? 'Ánh sáng Mặt Trời tới' : 'Sunlight Travel Time'}</div>
+              <div class="wiki-scale-v">${sc.light}</div>
+            </div>
+            <div class="wiki-scale-card" style="grid-column: span 2;">
+              <div class="wiki-scale-k">${currentLang === 'vi' ? 'Độ dài 1 ngày tự quay' : 'Rotation Day Length'}</div>
+              <div class="wiki-scale-v">${sc.day}</div>
+            </div>
+          </div>
+        ` : '';
+        wikiDrawer.classList.remove('collapsed');
+        wikiSearchBar.style.display = 'none';
+        btnWikiIndex.style.display = 'inline-flex';
+        wikiBody.innerHTML = `
+          <div class="wiki-article">
+            <h2>${item.title}</h2>
+            <div class="wiki-subtitle">${item.subtitle}</div>
+            <div class="wiki-actions"><button id="btn-fly-here" class="btn-amber">${L.flyBtn}</button></div>
+            <div id="wiki-photo-slot" class="wiki-photo-wrap" style="display:none;"></div>
+            ${scaleHtml}
+            <div class="wiki-infobox">
+              <div class="wiki-infobox-title">${L.infobox}</div>
+              <table>${item.infobox.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>
+            </div>
+            <div class="wiki-section-h">${L.overview}</div>
+            <div id="wiki-overview-slot">${item.paragraphs.map(p => `<p class="wiki-p">${p}</p>`).join('')}</div>
+            <div class="wiki-section-h">${L.facts}</div>
+            <ul class="wiki-ul">${item.facts.map(f => `<li>${f}</li>`).join('')}</ul>
+            <div id="wiki-deep-slot" class="wiki-deep-box" style="display:none;"></div>
+            <div class="ndt-quote">"${item.quote}"<span class="ndt-attr">${L.quoteAttr}</span></div>
+          </div>
+        `;
+        wikiBody.scrollTop = 0;
+
+        window.fetchWikiPhoto(item.id, item.title).then(meta => {
+          if (currentArticleId !== item.id) return;
+          const slot = document.getElementById('wiki-photo-slot');
+          if (slot && meta && meta.img) {
+            slot.style.display = 'block';
+            slot.innerHTML = `
+              <a href="${meta.fullImg || meta.wikiUrl}" target="_blank" rel="noopener" title="Open HD source">
+                <img src="${meta.img}" alt="${item.title}" loading="lazy" />
+              </a>
+              <div class="wiki-photo-cap">
+                <span>${meta.caption || 'NASA / ESA / Wikipedia'}</span>
+                <a href="${meta.wikiUrl}" target="_blank" rel="noopener">Wikipedia ↗</a>
+              </div>
+            `;
+          }
+        });
+
+        if (window.fetchWikiDeep) {
+          window.fetchWikiDeep(item.id, item.title, currentLang).then(deep => {
+            if (currentArticleId !== item.id || !deep || !deep.paragraphs.length) return;
+            const dSlot = document.getElementById('wiki-deep-slot');
+            if (!dSlot) return;
+            const headLbl = currentLang === 'vi' ? 'Hồ sơ Bách khoa mở rộng (Wikipedia)' : 'Extended Encyclopedia Profile (Wikipedia)';
+            const linkLbl = currentLang === 'vi' ? 'Đọc toàn bài ↗' : 'Full Article ↗';
+            dSlot.style.display = 'block';
+            dSlot.innerHTML = `
+              <div class="wiki-deep-head">
+                <div class="wiki-section-h" style="margin:0;">${headLbl}</div>
+                <a class="wiki-deep-link" href="${deep.wikiUrl}" target="_blank" rel="noopener">${linkLbl}</a>
+              </div>
+              ${deep.paragraphs.map(p => `<p class="wiki-p">${p}</p>`).join('')}
+            `;
+          });
+        }
+        document.getElementById('btn-fly-here').onclick = () => selectBody(item.id, true);
+        wikiBody.querySelectorAll('.wiki-link').forEach(a => {
+          a.onclick = () => { selectBody(a.dataset.wiki, true); openWikiArticle(a.dataset.wiki); };
+        });
+      }
+
+      document.getElementById('wiki-cats').querySelectorAll('button').forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll('#wiki-cats button').forEach(x => x.classList.remove('active'));
+          b.classList.add('active'); currentCat = b.dataset.cat; renderWikiIndex();
+        };
+      });
+      wikiSearch.addEventListener('input', renderWikiIndex);
+      btnWikiIndex.onclick = renderWikiIndex;
+      function setWikiOpen(open) {
+        wikiDrawer.classList.toggle('collapsed', !open);
+        document.getElementById('btn-toggle-wiki').classList.toggle('active', open);
+        document.getElementById('btn-toggle-wiki').setAttribute('aria-expanded', String(open));
+      }
+      document.getElementById('btn-wiki-close').onclick = () => setWikiOpen(false);
+      document.getElementById('btn-toggle-wiki').onclick = () => setWikiOpen(wikiDrawer.classList.contains('collapsed'));
+
+      // Side Edge Pull-Tab: click OR drag left/right to open/close Wiki drawer
+      const edgeTab = document.getElementById('wiki-edge-tab');
+      let tabDragStartX = null, tabDragged = false;
+      edgeTab.addEventListener('pointerdown', e => {
+        tabDragStartX = e.clientX; tabDragged = false;
+        edgeTab.setPointerCapture(e.pointerId);
+      });
+      edgeTab.addEventListener('pointermove', e => {
+        if (tabDragStartX === null) return;
+        const dx = e.clientX - tabDragStartX;
+        if (Math.abs(dx) > 26) {
+          tabDragged = true;
+          if (dx < -26) setWikiOpen(true);
+          else if (dx > 26) setWikiOpen(false);
+          tabDragStartX = null;
+        }
+      });
+      edgeTab.addEventListener('pointerup', () => {
+        if (!tabDragged && tabDragStartX !== null) setWikiOpen(wikiDrawer.classList.contains('collapsed'));
+        tabDragStartX = null;
+      });
+
+      // Cinema Mode & Unified Keyboard Shortcuts (shortcuts.js)
+      function toggleCinema() { document.body.classList.toggle('cinema'); }
+      document.getElementById('btn-cinema').onclick = toggleCinema;
+      document.getElementById('cinema-exit').onclick = toggleCinema;
+      let prevTimeScaleSS = 1;
+      const SS_SPEEDS = [1, 60, 3600, 86400, 604800, 2592000, 31557600, 315576000];
+      const SS_QUICK = {
+        '0': 'sun', '1': 'mercury', '2': 'venus', '3': 'earth', '4': 'mars',
+        '5': 'jupiter', '6': 'saturn', '7': 'uranus', '8': 'neptune', '9': 'pluto',
+        'j': 'jwst', 'p': 'parker', 'v': 'voyager1'
+      };
+      if (window.initSpaceShortcuts) {
+        window.initSpaceShortcuts({
+          page: 'ss',
+          getLang: () => currentLang,
+          actions: {
+            escape: () => {
+              if (measureMode) { toggleMeasureMode(); return; }
+              if (document.body.classList.contains('cinema')) { toggleCinema(); return; }
+              if (!wikiDrawer.classList.contains('collapsed')) { setWikiOpen(false); return; }
+              selectBody('sun', true);
+              return currentLang === 'vi' ? 'Về Toàn cảnh (Mặt Trời)' : 'Overview (Sun)';
+            },
+            search: () => {
+              setWikiOpen(true);
+              renderWikiIndex();
+              wikiSearch.focus();
+              wikiSearch.select();
+            },
+            togglePause: () => {
+              const sel = document.getElementById('sel-speed');
+              if (timeScale === 0) {
+                timeScale = prevTimeScaleSS || 1;
+                sel.value = String(timeScale);
+                return currentLang === 'vi' ? 'Tiếp tục chạy' : 'Resumed';
+              } else {
+                prevTimeScaleSS = timeScale;
+                timeScale = 0;
+                sel.value = '0';
+                return currentLang === 'vi' ? 'Tạm dừng' : 'Paused';
+              }
+            },
+            stepSpeed: dir => {
+              const sel = document.getElementById('sel-speed');
+              let idx = SS_SPEEDS.indexOf(timeScale);
+              if (idx < 0) idx = 0;
+              idx = Math.max(0, Math.min(SS_SPEEDS.length - 1, idx + dir));
+              timeScale = SS_SPEEDS[idx];
+              if (timeScale !== 1) isLiveNow = false;
+              sel.value = String(timeScale);
+              return sel.options[sel.selectedIndex].textContent;
+            },
+            resetLive: () => {
+              const ep = document.getElementById('sel-epoch');
+              ep.value = 'now';
+              ep.dispatchEvent(new Event('change'));
+              return currentLang === 'vi' ? 'Thời gian thực (1× Live)' : '1× Live Realtime';
+            },
+            customSpeed: () => {
+              const sp = document.getElementById('sel-speed');
+              sp.value = 'custom';
+              sp.dispatchEvent(new Event('change'));
+            },
+            customEpoch: () => {
+              const ep = document.getElementById('sel-epoch');
+              ep.value = 'custom';
+              ep.dispatchEvent(new Event('change'));
+            },
+            toggleOrbit: () => {
+              document.getElementById('btn-toggle-orbit').click();
+              return showSelectedOrbit ? (currentLang === 'vi' ? 'Hiện quỹ đạo' : 'Orbits ON') : (currentLang === 'vi' ? 'Ẩn quỹ đạo' : 'Orbits OFF');
+            },
+            toggleBright: () => {
+              toggleFullBright();
+              return fullBrightMode ? (currentLang === 'vi' ? 'Sáng bừng 360° (BẬT)' : 'Full-Bright 360° ON') : (currentLang === 'vi' ? 'Ánh sáng Ngày–Đêm thật' : 'Realistic Day/Night');
+            },
+            toggleMeasure: () => {
+              toggleMeasureMode();
+              return measureMode ? (currentLang === 'vi' ? 'Chế độ Đo khoảng cách (BẬT)' : 'Distance Ruler ON') : (currentLang === 'vi' ? 'Tắt Đo khoảng cách' : 'Distance Ruler OFF');
+            },
+            toggleWiki: () => {
+              const open = wikiDrawer.classList.contains('collapsed');
+              setWikiOpen(open);
+              return open ? 'Wiki ON' : 'Wiki OFF';
+            },
+            toggleLang: () => {
+              document.getElementById('btn-lang').click();
+              return currentLang === 'vi' ? 'Tiếng Việt (VI)' : 'English (EN)';
+            },
+            toggleCinema: () => {
+              toggleCinema();
+              return document.body.classList.contains('cinema') ? (currentLang === 'vi' ? 'Toàn màn hình' : 'Cinema Mode') : (currentLang === 'vi' ? 'Hiện HUD' : 'HUD Visible');
+            },
+            cycleMode: () => {
+              const sm = document.getElementById('sel-mode');
+              sm.selectedIndex = (sm.selectedIndex + 1) % sm.options.length;
+              sm.dispatchEvent(new Event('change'));
+              return sm.options[sm.selectedIndex].textContent;
+            },
+            switchView: () => { window.location.href = 'milkyway.html'; },
+            quickKey: k => {
+              const targetId = SS_QUICK[k];
+              if (!targetId) return null;
+              selectBody(targetId, true);
+              openWikiArticle(targetId);
+              const b = bodies.find(x => x.id === targetId);
+              return b ? b.name.split(' (')[0] : targetId;
+            }
+          }
+        });
+      }
+
+      // Selection, Orbit Highlight & Camera
+      let selectedId = 'sun', camAnim = null, showSelectedOrbit = true;
+      const wpTmp = new THREE.Vector3();
+
+      function refreshOrbitVisibility() {
+        orbitLines.forEach(ol => {
+          if (vortexMode) { ol.visible = false; return; }
+          const isSel = ol.userData.bodyId === selectedId;
+          if (!showSelectedOrbit) {
+            ol.visible = false;
+          } else if (selectedId === 'sun') {
+            ol.visible = true;
+            ol.material.color.setHex(ol.userData.baseColor);
+            ol.material.opacity = ol.userData.baseOpacity;
+          } else {
+            ol.visible = true;
+            ol.material.color.setHex(isSel ? 0xd4a853 : ol.userData.baseColor);
+            ol.material.opacity = isSel ? 0.85 : 0.08;
+          }
+        });
+      }
+
+      const btnToggleOrbit = document.getElementById('btn-toggle-orbit');
+      btnToggleOrbit.onclick = () => {
+        showSelectedOrbit = !showSelectedOrbit;
+        btnToggleOrbit.classList.toggle('active', showSelectedOrbit);
+        refreshOrbitVisibility();
+      };
+
+      function selectBody(id, animateCam = true) {
+        selectedId = id;
+        refreshOrbitVisibility();
+        const b = bodies.find(x => x.id === id);
+        if (!b || !animateCam) return;
+        b.mesh.getWorldPosition(wpTmp);
+        const dist = b.id === 'sun' ? 42 : (b.isCraft ? 1.45 : (b.isParker || b.isJWST ? 2.4 : (b.isProbe ? 4.2 : Math.max(4.8, (b.rad || 0.5) * 5.8))));
+        camAnim = {
+          startPos: camera.position.clone(),
+          endPos: new THREE.Vector3(wpTmp.x + dist * 0.85, wpTmp.y + dist * 0.55, wpTmp.z + dist * 0.95),
+          startTarget: controls.target.clone(),
+          endTarget: wpTmp.clone(),
+          t: 0
+        };
+      }
+
+      const selBody = document.getElementById('sel-body');
+      selBody.onchange = () => {
+        const id = selBody.value;
+        if (id === 'sun') {
+          selectedId = 'sun'; refreshOrbitVisibility();
+          const sp = systemGroup.position;
+          camAnim = {
+            startPos: camera.position.clone(),
+            endPos: vortexMode ? new THREE.Vector3(sp.x + 68, sp.y + 34, sp.z + 72) : new THREE.Vector3(0, 52, 96),
+            startTarget: controls.target.clone(), endTarget: sp.clone(), t: 0
+          };
+        } else {
+          selectBody(id, true);
+          openWikiArticle(id);
+        }
+      };
+
+      // --- HISTORICAL TIME MACHINE (SOLAR SYSTEM EVENTS) ---
+      const SS_EVENTS = {
+        '1610-01-07': { title: '07/01/1610 — Galileo phát hiện 4 Mặt Trăng Sao Mộc', target: 'jupiter', text: 'Galileo hướng kính thiên văn tự chế lên Sao Mộc và thấy 4 chấm sáng quay quanh nó (Io, Europa, Ganymede, Callisto) — bằng chứng đầu tiên chứng minh không phải mọi thứ đều quay quanh Trái Đất.' },
+        '1846-09-23': { title: '23/09/1846 — Phát hiện Sao Hải Vương bằng toán học', target: 'neptune', text: 'Johann Galle tìm thấy Sao Hải Vương lệch chưa đầy 1° so với vị trí Urbain Le Verrier đã tính trước chỉ bằng bút, giấy và định luật hấp dẫn Newton.' },
+        '1930-02-18': { title: '18/02/1930 — Clyde Tombaugh phát hiện Pluto', target: 'pluto', text: 'Tại Đài thiên văn Lowell, chàng thanh niên 24 tuổi Clyde Tombaugh phát hiện một chấm sáng nhỏ nhích đi giữa hai tấm ảnh chụp bầu trời — Sao Diêm Vương.' },
+        '1969-07-20': { title: '20/07/1969 — Apollo 11 đổ bộ lên Mặt Trăng', target: 'moon', text: 'Neil Armstrong và Buzz Aldrin đặt những bước chân đầu tiên của nhân loại lên Biển Tĩnh Lặng (Sea of Tranquility).' },
+        '1977-08-20': { title: '20/08/1977 — Đại Hội Tụ 176 năm & Phóng Voyager', target: 'sun', text: '4 hành tinh khổng lồ (Mộc–Thổ–Thiên Vương–Hải Vương) xếp thành cung vòng hiếm có 176 năm mới lặp lại 1 lần, cho phép Voyager 2 dùng lực hấp dẫn để ghé thăm cả 4 hành tinh!' },
+        '1986-02-09': { title: '09/02/1986 — Sao chổi Halley đạt cận nhật', target: 'halley', text: 'Lần gần nhất Halley tiến sát Mặt Trời; tàu Giotto của ESA đã bay sát cách nhân băng của Halley chỉ 596 km để chụp ảnh cận cảnh đầu tiên.' },
+        '1990-02-14': { title: '14/02/1990 — Bức ảnh "Pale Blue Dot" lịch sử', target: 'voyager1', text: 'Từ khoảng cách 6 tỷ km, theo đề nghị của Carl Sagan, Voyager 1 quay camera nhìn lại chụp bức ảnh chân dung cả Hệ Mặt Trời — Trái Đất chỉ nhỏ bằng 0.12 pixel.' },
+        '1994-07-16': { title: '16/07/1994 — Sao chổi Shoemaker–Levy 9 đâm Sao Mộc', target: 'jupiter', text: '21 mảnh vỡ của sao chổi SL9 lao liên tiếp vào Sao Mộc với năng lượng tương đương hàng triệu quả bom hạt nhân, để lại những vết sẹo đen to hơn cả Trái Đất.' },
+        '2015-07-14': { title: '14/07/2015 — New Horizons bay ngang qua Pluto', target: 'pluto', text: 'Sau 9.5 năm bay 5 tỷ km, New Horizons hé lộ đồng bằng băng nitơ hình trái tim Tombaugh Regio và núi băng cao 3,500m trên Sao Diêm Vương.' },
+        '2020-12-21': { title: '21/12/2020 — Đại Giao Hội Sao Mộc – Sao Thổ', target: 'jupiter', text: 'Sao Mộc và Sao Thổ tiến sát nhau chỉ cách 0.1° trên bầu trời Trái Đất — gần nhất kể từ thời Galileo năm 1623!' },
+        '2061-07-28': { title: '28/07/2061 — Sao chổi Halley trở lại!', target: 'halley', text: 'Lần cận nhật tiếp theo của Sao chổi Halley ở vị trí cực kỳ thuận lợi để quan sát rực rỡ bằng mắt thường từ Trái Đất.' }
+      };
+
+      const selEpoch = document.getElementById('sel-epoch');
+      const epochBanner = document.getElementById('epoch-banner');
+      const epochTitle = document.getElementById('epoch-title');
+      const epochText = document.getElementById('epoch-text');
+
+      let isLiveNow = true;
+
+      function jumpToEpochSS(val) {
+        if (val === 'now') {
+          isLiveNow = true;
+          simTimeMs = Date.now();
+          timeScale = 1;
+          document.getElementById('sel-speed').value = '1';
+          epochBanner.style.display = 'none';
+          return;
+        }
+        if (val === 'custom') {
+          const inp = prompt('Nhập ngày bất kỳ (YYYY-MM-DD), ví dụ 1995-05-15 hoặc 1969-07-20:', '1995-05-15');
+          if (!inp) { selEpoch.value = 'now'; return; }
+          const parsed = Date.parse(inp + 'T12:00:00Z');
+          if (isNaN(parsed)) { alert('Định dạng ngày chưa đúng (YYYY-MM-DD).'); selEpoch.value = 'now'; return; }
+          isLiveNow = false;
+          simTimeMs = parsed;
+          epochTitle.textContent = `Cỗ máy thời gian: ${inp}`;
+          epochText.textContent = 'Vị trí các hành tinh, Mặt Trăng, tàu Voyager & Sao chổi Halley được tính theo lịch J2000 đúng ngày này — bạn vẫn có thể chỉnh mọi mức tốc độ để cho thời gian trôi tiếp từ đây!';
+          epochBanner.style.display = 'block';
+          return;
+        }
+        const ev = SS_EVENTS[val];
+        isLiveNow = false;
+        simTimeMs = Date.parse(val + 'T12:00:00Z');
+        if (ev) {
+          epochTitle.textContent = ev.title;
+          epochText.textContent = ev.text;
+          epochBanner.style.display = 'block';
+          if (ev.target && ev.target !== 'sun') {
+            setTimeout(() => { selectBody(ev.target, true); }, 60);
+          } else {
+            selectedId = 'sun'; refreshOrbitVisibility();
+            camAnim = { startPos: camera.position.clone(), endPos: new THREE.Vector3(0, 62, 108), startTarget: controls.target.clone(), endTarget: new THREE.Vector3(0, 0, 0), t: 0 };
+          }
+        }
+      }
+      selEpoch.onchange = () => jumpToEpochSS(selEpoch.value);
+      document.getElementById('btn-epoch-live').onclick = () => { selEpoch.value = 'now'; jumpToEpochSS('now'); };
+      document.getElementById('btn-epoch-close').onclick = () => { epochBanner.style.display = 'none'; };
+
+      function parseCustomSpeedSS(raw) {
+        const s = raw.trim().toLowerCase().replace(',', '.').replace(/\s+/g, '');
+        const m = s.match(/^([0-9]*\.?[0-9]+)(x|s|sec|giay|m|min|phut|h|hr|gio|d|day|ngay|w|wk|tuan|mo|thang|y|yr|nam|ky|k|my|myr)?$/);
+        if (!m) return null;
+        const val = parseFloat(m[1]);
+        if (!isFinite(val) || val < 0) return null;
+        const u = m[2] || 'd'; // Default for Solar System scale: days/s
+        const mult = {
+          x: 1, s: 1, sec: 1, giay: 1,
+          m: 60, min: 60, phut: 60,
+          h: 3600, hr: 3600, gio: 3600,
+          d: 86400, day: 86400, ngay: 86400,
+          w: 604800, wk: 604800, tuan: 604800,
+          mo: 2592000, thang: 2592000,
+          y: 31557600, yr: 31557600, nam: 31557600,
+          ky: 3.15576e10, k: 3.15576e10,
+          my: 3.15576e13, myr: 3.15576e13
+        }[u];
+        return mult ? { secPerSec: val * mult, label: `${val}${u}/s` } : null;
+      }
+
+      document.getElementById('sel-speed').onchange = e => {
+        if (e.target.value === 'custom') {
+          const msg = currentLang === 'vi'
+            ? 'Nhập tốc độ Hệ Mặt Trời mỗi giây (VD: 10m = 10 phút/s, 6h = 6 giờ/s, 3d = 3 ngày/s, 2w = 2 tuần/s, 6mo = 6 tháng/s, 5y = 5 năm/s; gõ số không đơn vị = ngày/s):'
+            : 'Enter Solar System speed per second (e.g. 10m, 6h, 3d, 2w, 6mo, 5y, 500x; plain number = days/s):';
+          const inp = prompt(msg, '3d');
+          const parsed = inp ? parseCustomSpeedSS(inp) : null;
+          if (!parsed) {
+            e.target.value = String(timeScale);
+            return;
+          }
+          timeScale = parsed.secPerSec;
+          if (timeScale !== 1) isLiveNow = false;
+          const opt = e.target.querySelector('option[value="custom"]');
+          if (opt) opt.textContent = (currentLang === 'vi' ? 'Tốc độ: ' : 'Speed: ') + parsed.label;
+          return;
+        }
+        timeScale = parseFloat(e.target.value);
+        if (timeScale !== 1) isLiveNow = false;
+      };
+
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      const hoverTip = document.getElementById('hover-tip');
+      const projTmp = new THREE.Vector3();
+      let downPos = { x: 0, y: 0 };
+
+      // Find nearest celestial body by exact 3D raycast OR generous 26px 2D screen-space magnet!
+      function pickBodyAt(clientX, clientY, radiusPx) {
+        pointer.x = (clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(clickableMeshes, true);
+        if (hits.length > 0 && hits[0].object.userData.bodyId) {
+          return bodies.find(b => b.id === hits[0].object.userData.bodyId) || null;
+        }
+        // Fallback: 2D screen-space magnet within radiusPx (makes tiny/fast planets effortless to click!)
+        let best = null, bestDist = radiusPx;
+        for (let i = 0; i < bodies.length; i++) {
+          const b = bodies[i];
+          b.mesh.getWorldPosition(projTmp);
+          projTmp.project(camera);
+          if (projTmp.z >= 1) continue;
+          const sx = (projTmp.x * 0.5 + 0.5) * window.innerWidth;
+          const sy = (-projTmp.y * 0.5 + 0.5) * window.innerHeight;
+          const d = Math.hypot(clientX - sx, clientY - sy);
+          if (d < bestDist) { bestDist = d; best = b; }
+        }
+        return best;
+      }
+
+      renderer.domElement.addEventListener('pointermove', e => {
+        if (e.buttons > 0) { hoverTip.style.display = 'none'; return; }
+        const hit = pickBodyAt(e.clientX, e.clientY, 24);
+        if (hit) {
+          renderer.domElement.style.cursor = 'pointer';
+          hoverTip.style.display = 'block';
+          hoverTip.style.left = e.clientX + 'px';
+          hoverTip.style.top = e.clientY + 'px';
+          hoverTip.innerHTML = `<strong>${hit.name}</strong>${hit.au ? ' · ' + hit.au.toFixed(2) + ' AU' : ''}`;
+        } else {
+          renderer.domElement.style.cursor = 'grab';
+          hoverTip.style.display = 'none';
+        }
+      });
+
+      // --- 3D DISTANCE RULER MODE (A <-> B, real AU / km / Light-Time / Voyager 1) ---
+      let measureMode = false, measureA = null, measureB = null;
+      const measureBanner = document.createElement('div');
+      measureBanner.className = 'epoch-banner';
+      measureBanner.innerHTML = `<div class="epoch-banner-top"><span class="epoch-banner-title" id="m-title"></span><button id="m-close" style="padding:2px 7px;font-size:10px;">✕</button></div><div class="epoch-banner-text" id="m-text"></div>`;
+      document.body.appendChild(measureBanner);
+      const mTitleEl = measureBanner.querySelector('#m-title');
+      const mTextEl = measureBanner.querySelector('#m-text');
+      const mLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+      const mLine = new THREE.Line(mLineGeo, new THREE.LineBasicMaterial({ color: 0xd4a853, transparent: true, opacity: 0.92 }));
+      mLine.visible = false;
+      scene.add(mLine);
+      const mDotGeo = new THREE.SphereGeometry(0.32, 16, 16);
+      const mDotMat = new THREE.MeshBasicMaterial({ color: 0xfde68a, wireframe: true });
+      const mDotA = new THREE.Mesh(mDotGeo, mDotMat); mDotA.visible = false; scene.add(mDotA);
+      const mDotB = new THREE.Mesh(mDotGeo, mDotMat); mDotB.visible = false; scene.add(mDotB);
+      const mPosA = new THREE.Vector3(), mPosB = new THREE.Vector3();
+
+      function updateMeasureUI() {
+        const vi = currentLang === 'vi';
+        if (!measureMode) {
+          measureBanner.style.display = 'none';
+          mLine.visible = mDotA.visible = mDotB.visible = false;
+          return;
+        }
+        measureBanner.style.display = 'block';
+        if (!measureA) {
+          mTitleEl.textContent = vi ? '📏 ĐO KHOẢNG CÁCH 3D (HỆ MẶT TRỜI)' : '📏 3D DISTANCE RULER (SOLAR SYSTEM)';
+          mTextEl.textContent = vi ? 'Click vào thiên thể thứ 1 (Điểm A)...' : 'Click the 1st celestial body (Point A)...';
+          mLine.visible = mDotA.visible = mDotB.visible = false;
+        } else if (!measureB) {
+          mTitleEl.textContent = `📏 A: ${measureA.name.split(' (')[0]} → ?`;
+          mTextEl.textContent = vi ? 'Click vào thiên thể thứ 2 (Điểm B) để đo...' : 'Click the 2nd body (Point B) to measure...';
+          mLine.visible = mDotB.visible = false;
+        }
+      }
+      function toggleFullBright() {
+        fullBrightMode = !fullBrightMode;
+        ambLight.color.setHex(fullBrightMode ? 0xffffff : 0x1b2436);
+        ambLight.intensity = fullBrightMode ? 1.55 : 0.14;
+        earthShaderMat.uniforms.uFullBright.value = fullBrightMode ? 1.0 : 0.0;
+        const btn = document.getElementById('btn-bright');
+        btn.classList.toggle('active', fullBrightMode);
+        btn.classList.toggle('btn-amber', fullBrightMode);
+      }
+      document.getElementById('btn-bright').onclick = toggleFullBright;
+
+      function toggleMeasureMode() {
+        measureMode = !measureMode;
+        if (!measureMode) { measureA = null; measureB = null; }
+        document.getElementById('btn-measure').classList.toggle('active', measureMode);
+        document.getElementById('btn-measure').classList.toggle('btn-amber', measureMode);
+        renderer.domElement.style.cursor = measureMode ? 'crosshair' : 'grab';
+        updateMeasureUI();
+      }
+      document.getElementById('btn-measure').onclick = toggleMeasureMode;
+      measureBanner.querySelector('#m-close').onclick = () => { if (measureMode) toggleMeasureMode(); };
+
+      function pickMeasureBody(body) {
+        if (!measureA || (measureA && measureB)) { measureA = body; measureB = null; }
+        else if (body.id !== measureA.id) { measureB = body; }
+        updateMeasureUI();
+      }
+
+      renderer.domElement.addEventListener('dblclick', e => {
+        if (measureMode) return;
+        const hit = pickBodyAt(e.clientX, e.clientY, 28);
+        if (!hit && camera.position.distanceTo(controls.target) > 220) {
+          // Zoomed far out into deep space + double-click empty space -> warp out to Milky Way 3D!
+          document.body.style.transition = 'opacity 0.28s ease';
+          document.body.style.opacity = '0';
+          setTimeout(() => { window.location.href = 'milkyway.html'; }, 260);
+        }
+      });
+
+      renderer.domElement.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
+      renderer.domElement.addEventListener('pointerup', e => {
+        if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8) return;
+        const hit = pickBodyAt(e.clientX, e.clientY, 28);
+        if (hit) {
+          if (measureMode) { pickMeasureBody(hit); return; }
+          selectBody(hit.id, true);
+          openWikiArticle(hit.id);
+        }
+      });
+
+      const J2000_MS = Date.UTC(2000, 0, 1, 12, 0, 0);
+      let timeScale = 1, simTimeMs = Date.now(), lastFrameMs = performance.now();
+
+      const uiDate = document.getElementById('ui-date');
+      const uiSelected = document.getElementById('ui-selected');
+      const uiAu = document.getElementById('ui-au');
+      const uiPeriod = document.getElementById('ui-period');
+      const uiLon = document.getElementById('ui-lon');
+      const uiPerf = document.getElementById('ui-perf');
+      const tempVec = new THREE.Vector3();
+      let fpsFrames = 0, fpsLast = performance.now();
+
+      applyLanguageSS();
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dtSec = Math.min((now - lastFrameMs) / 1000, 0.1);
+        lastFrameMs = now;
+
+        sunMat.uniforms.uTime.value = now * 0.001;
+
+        if (isLiveNow && timeScale === 1) simTimeMs = Date.now();
+        else if (timeScale > 0) simTimeMs += dtSec * 1000 * timeScale;
+
+        // Move Solar System forward along -Z in Helical Vortex mode
+        if (vortexMode && timeScale > 0) {
+          const dz = -VORTEX_SPEED * dtSec;
+          systemGroup.position.z += dz;
+          sunLight.position.copy(systemGroup.position);
+          bgStars.position.copy(systemGroup.position);
+          if (!camAnim) {
+            camera.position.z += dz;
+            controls.target.z += dz;
+          }
+        }
+
+        const daysSinceJ2000 = (simTimeMs - J2000_MS) / 86400000;
+        const simYear = 2000.0 + daysSinceJ2000 / 365.25;
+
+        const earthBody = bodies.find(x => x.id === 'earth');
+        const highSpeedFocus = timeScale >= 86400; // >= 1 Ngày/s: hide whizzing moons/satellites or parent planet for clean inspection!
+        const selFocusObj = bodies.find(x => x.id === selectedId);
+        bodies.forEach(b => {
+          if (b.id === 'sun') {
+            // Exact Sun equatorial sidereal rotation (25.38 days = 609.12 hours) synced 1:1 to simulation time!
+            b.mesh.rotation.y = ((daysSinceJ2000 / 25.38) % 1) * Math.PI * 2;
+            return;
+          }
+
+          // Historical existence check: hide spacecraft before their actual launch date!
+          const histExists = !b.launchYr || simYear >= b.launchYr;
+          if (b.launchYr) {
+            if (b.probeLine) b.probeLine.visible = histExists && showSelectedOrbit && !vortexMode;
+            if (b.isParker) {
+              const pOrb = orbitLines.find(o => o.userData.bodyId === 'parker');
+              if (pOrb) pOrb.visible = histExists && showSelectedOrbit && !vortexMode;
+            }
+          }
+
+          // Smart high-speed clutter isolation (planet <-> moons/satellites):
+          // - Focusing a planet at >= 1 Day/s temporarily hides its whizzing moons & satellites.
+          // - Focusing a moon/satellite at >= 1 Day/s temporarily hides its parent planet & sibling satellites!
+          if (b.parentId) {
+            const hideForParentFocus = highSpeedFocus && selFocusObj && (
+              selFocusObj.id === b.parentId ||
+              (selFocusObj.parentId === b.parentId && b.id !== selFocusObj.id)
+            );
+            b.mesh.visible = histExists && !hideForParentFocus;
+          } else {
+            if (b.launchYr) b.mesh.visible = histExists;
+            const hideParentForChild = highSpeedFocus && selFocusObj && selFocusObj.parentId === b.id;
+            if (b.mesh.material) b.mesh.material.visible = !hideParentForChild;
+            b.mesh.children.forEach(ch => {
+              // ONLY toggle parent's own clouds/atmosphere/rings — never overwrite child spacecraft/moons!
+              if (ch.userData.isPlanetDecor) ch.visible = !hideParentForChild;
+            });
+          }
+
+          if (!histExists) return;
+
+          if (b.isJWST && earthBody) {
+            // Accurate Earth-Sun L2 Point: 1.5M km directly behind Earth away from Sun + 6-month Halo Orbit
+            const dir = earthBody.mesh.position.clone().normalize();
+            const haloA = (daysSinceJ2000 / 180.0) * Math.PI * 2;
+            const perp = new THREE.Vector3(-dir.z, 0, dir.x);
+            const l2Pos = earthBody.mesh.position.clone()
+              .addScaledVector(dir, 2.35)
+              .addScaledVector(perp, Math.cos(haloA) * 0.42);
+            l2Pos.y += Math.sin(haloA) * 0.28;
+            b.mesh.position.copy(l2Pos);
+            b.lonDeg = earthBody.lonDeg;
+            // Orient JWST: 5-layer silver sunshield faces Sun (0,0,0), gold hexagonal mirror faces deep space!
+            b.mesh.lookAt(l2Pos.clone().add(dir));
+            return;
+          }
+          if (b.isChild) {
+            if (b.orbitParentR) {
+              const mRad = ((daysSinceJ2000 / b.periodDays) % 1) * Math.PI * 2;
+              const inc = THREE.MathUtils.degToRad(b.childInclDeg || 0);
+              const x = Math.cos(mRad) * b.orbitParentR;
+              const z0 = -Math.sin(mRad) * b.orbitParentR;
+              b.mesh.position.set(x, z0 * Math.sin(inc), z0 * Math.cos(inc));
+              if (b.isCraft && b.mesh.parent) {
+                // Orient ISS/Hubble tangent along orbital velocity (level above Earth's horizon, not nose-diving into Earth!)
+                const tx = -Math.sin(mRad), tz0 = -Math.cos(mRad);
+                b.mesh.parent.getWorldPosition(wpTmp);
+                const ahead = wpTmp.clone().add(new THREE.Vector3(x + tx * 0.2, (z0 + tz0 * 0.2) * Math.sin(inc), (z0 + tz0 * 0.2) * Math.cos(inc)));
+                b.mesh.lookAt(ahead);
+              }
+            }
+            return;
+          }
+          if (b.isProbe && b.probeDirVec) {
+            // Real interstellar escape motion! (e.g. Voyager 1 = 3.57 AU/year outward from launchYr)
+            const liveAu = Math.max(1.0, b.au2026 + (simYear - 2026.97) * b.auPerYr);
+            b.au = liveAu;
+            // Smooth visual radial mapping (1 AU -> 15.5, 30 AU -> 64, 62+ AU -> outer space)
+            const visR = liveAu <= 30 ? (15.5 + ((liveAu - 1) / 29) * 48.5) : (64.0 + (liveAu - 30) * 0.38);
+            b.mesh.position.copy(b.probeDirVec).multiplyScalar(visR);
+            if (b.probeLine) {
+              const pAttr = b.probeLine.geometry.attributes.position;
+              pAttr.setXYZ(1, b.mesh.position.x, b.mesh.position.y, b.mesh.position.z);
+              pAttr.needsUpdate = true;
+            }
+            return;
+          }
+          if (b.fixedPos) return;
+          const lon = ((b.L0 + (360 / b.periodDays) * daysSinceJ2000) % 360 + 360) % 360;
+          b.lonDeg = lon;
+          const pos = computeOrbitPoint(b, THREE.MathUtils.degToRad(lon));
+          b.mesh.position.copy(pos);
+          if (b.orbitAnchor) b.orbitAnchor.position.copy(pos);
+          if (b.isParker) {
+            // Keep Parker's Hexagonal Carbon Heat Shield (+Z) permanently aimed straight at the Sun!
+            b.mesh.lookAt(systemGroup.position);
+          } else if (b.isComet) {
+            // Exact real comet nucleus rotation synced 1:1 to simulation time!
+            if (b.mesh.userData.nucGroup && b.rotHours) {
+              const spinRad = ((daysSinceJ2000 * 24.0 / b.rotHours) % 1) * Math.PI * 2;
+              b.mesh.userData.nucGroup.rotation.y = spinRad;
+              b.mesh.userData.nucGroup.rotation.x = spinRad * 0.35;
+            }
+          } else if (b.id === 'earth') {
+            // Exact real-time UTC subsolar longitude alignment!
+            // At 12:00 UTC London faces Sun; at 05:00 UTC (12:00 VN) Vietnam faces Sun; at 21:50 UTC (04:50 VN) Vietnam is glowing pre-dawn night!
+            const simDate = new Date(simTimeMs);
+            const utcHours = simDate.getUTCHours() + simDate.getUTCMinutes() / 60 + simDate.getUTCSeconds() / 3600 + simDate.getUTCMilliseconds() / 3600000;
+            const subsolarLonRad = THREE.MathUtils.degToRad((12.0 - utcHours) * 15.0);
+            const sunDir = systemGroup.position.clone().sub(b.mesh.position).normalize();
+            const sunAz = Math.atan2(-sunDir.z, sunDir.x);
+            b.mesh.rotation.y = sunAz - subsolarLonRad;
+          } else if (b.rotHours) {
+            // Exact real sidereal axial spin synced 1:1 to simulation time (1x = literal real-world rotation speed!)
+            b.mesh.rotation.y = ((daysSinceJ2000 * 24.0 / b.rotHours) % 1) * Math.PI * 2;
+          }
+          // Moon is now updated via its non-rotating Earth orbitAnchor with exact 27.321-day period & 5.14° inclination!
+          if (b.tailMesh) {
+            // Orient dual ion+dust tails cleanly away from the Sun in world space
+            b.mesh.getWorldPosition(wpTmp);
+            const away = wpTmp.clone().sub(systemGroup.position).multiplyScalar(2.0).add(systemGroup.position);
+            b.tailMesh.lookAt(away);
+          }
+        });
+
+        // Update Fresnel Atmosphere & Earth Day/Night Terminator sun world position
+        earthShaderMat.uniforms.uSunPos.value.copy(systemGroup.position);
+        atmoMeshes.forEach(a => a.material.uniforms.uSunPos.value.copy(systemGroup.position));
+
+        // Update Active Visual Mode (Gravity Well / Earth-Venus Spirograph / Light Pulse)
+        if (activeMode === 'gravity') {
+          updateGravityWell();
+        } else if (activeMode === 'spiro' && timeScale > 0) {
+          const ven = bodies.find(b => b.id === 'venus');
+          if (earthBody && ven && Math.abs(daysSinceJ2000 - spiroLastDays) >= 4.5) {
+            spiroLastDays = daysSinceJ2000;
+            const idx = (spiroCount % MAX_SPIRO_LINES) * 6;
+            spiroPos[idx]     = earthBody.mesh.position.x; spiroPos[idx + 1] = 0.05; spiroPos[idx + 2] = earthBody.mesh.position.z;
+            spiroPos[idx + 3] = ven.mesh.position.x;       spiroPos[idx + 4] = 0.05; spiroPos[idx + 5] = ven.mesh.position.z;
+            spiroCount++;
+            spiroGeo.setDrawRange(0, Math.min(spiroCount, MAX_SPIRO_LINES) * 2);
+            spiroGeo.attributes.position.needsUpdate = true;
+          }
+        } else if (activeMode === 'light') {
+          // EXACT true speed of light c = 299,792.458 km/s synced 1:1 to timeScale (anti-strobe cap above 1 Hr/s)
+          const effScale = Math.min(timeScale, 3600);
+          if (effScale > 0) {
+            const dtSimMin = (dtSec * effScale) / 60.0;
+            lightElapsedMin = (lightElapsedMin + dtSimMin) % 330;
+          }
+          // Exact piecewise interpolation hitting every planet at its real light-travel time!
+          let rVis = 74.0, nextStop = LIGHT_STOPS[LIGHT_STOPS.length - 1];
+          for (let i = 0; i < LIGHT_STOPS.length - 1; i++) {
+            const [t0, r0] = LIGHT_STOPS[i], [t1, r1] = LIGHT_STOPS[i + 1];
+            if (lightElapsedMin <= t1) {
+              rVis = r0 + ((lightElapsedMin - t0) / (t1 - t0)) * (r1 - r0);
+              nextStop = LIGHT_STOPS[i + 1];
+              break;
+            }
+          }
+          lightRing.scale.set(rVis, 1, rVis);
+          lightSphere.scale.set(rVis, rVis, rVis);
+          const hrs = Math.floor(lightElapsedMin / 60);
+          const mins = Math.floor(lightElapsedMin % 60);
+          const secs = Math.floor((lightElapsedMin * 60) % 60);
+          const nextName = currentLang === 'vi' ? nextStop[2] : nextStop[3];
+          const remMin = Math.max(0, nextStop[0] - lightElapsedMin);
+          const remStr = remMin < 1 ? `${Math.round(remMin * 60)}s` : `${remMin.toFixed(1)}m`;
+          uiModeTag.textContent = currentLang === 'vi'
+            ? `SÓNG ÁNH SÁNG (c) // ${hrs ? hrs + 'h ' : ''}${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s → ${nextName} (-${remStr})`
+            : `TRUE LIGHT (c) // ${hrs ? hrs + 'h ' : ''}${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s → ${nextName} (-${remStr})`;
+        }
+
+        // Update Helical Vortex Trails
+        if (vortexMode && timeScale > 0) {
+          systemGroup.updateMatrixWorld(true);
+          vortexTrails.forEach(tr => {
+            tr.body.mesh.getWorldPosition(wpTmp);
+            tr.pos.copyWithin(0, 3);
+            const last = (TRAIL_LEN - 1) * 3;
+            tr.pos[last] = wpTmp.x; tr.pos[last + 1] = wpTmp.y; tr.pos[last + 2] = wpTmp.z;
+            tr.geo.attributes.position.needsUpdate = true;
+          });
+        }
+
+        const activeBody = bodies.find(x => x.id === selectedId) || bodies[0];
+        if (!camAnim && activeBody.id !== 'sun') {
+          activeBody.mesh.getWorldPosition(wpTmp);
+          const delta = wpTmp.clone().sub(controls.target);
+          controls.target.copy(wpTmp);
+          camera.position.add(delta);
+        }
+        if (camAnim) {
+          camAnim.t = Math.min(1, camAnim.t + dtSec * 2.1);
+          const ease = 1 - Math.pow(1 - camAnim.t, 3);
+          camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+          controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+          if (camAnim.t >= 1) camAnim = null;
+        }
+
+        // Update 3D Distance Ruler (live AU / million km / light-time / Voyager 1 travel time)
+        if (measureMode && measureA) {
+          measureA.mesh.getWorldPosition(mPosA);
+          mDotA.position.copy(mPosA); mDotA.visible = true;
+          if (measureB) {
+            measureB.mesh.getWorldPosition(mPosB);
+            mDotB.position.copy(mPosB); mDotB.visible = true;
+            const posAttr = mLine.geometry.attributes.position;
+            posAttr.setXYZ(0, mPosA.x, mPosA.y, mPosA.z);
+            posAttr.setXYZ(1, mPosB.x, mPosB.y, mPosB.z);
+            posAttr.needsUpdate = true;
+            mLine.visible = true;
+
+            // Compute true physical AU distance using real heliocentric AU & current live 3D angle!
+            const vA = mPosA.clone().sub(systemGroup.position);
+            const vB = mPosB.clone().sub(systemGroup.position);
+            const rA = measureA.au || 0, rB = measureB.au || 0;
+            const pA = vA.length() > 1e-4 ? vA.normalize().multiplyScalar(rA) : new THREE.Vector3();
+            const pB = vB.length() > 1e-4 ? vB.normalize().multiplyScalar(rB) : new THREE.Vector3();
+            const distAU = pA.distanceTo(pB);
+            const distMkm = distAU * 149.598;
+            const lightSec = distAU * 499.005;
+            const lHrs = Math.floor(lightSec / 3600);
+            const lMins = Math.floor((lightSec % 3600) / 60);
+            const lSecs = Math.round(lightSec % 60);
+            const lightStr = lHrs > 0 ? `${lHrs}h ${lMins}m` : `${lMins}m ${String(lSecs).padStart(2, '0')}s`;
+            const voyDays = (distAU * 149597870) / (17.0 * 86400);
+            const voyStr = voyDays >= 365 ? `${(voyDays / 365.25).toFixed(1)} ${currentLang === 'vi' ? 'năm' : 'yr'}` : `${Math.round(voyDays)} ${currentLang === 'vi' ? 'ngày' : 'd'}`;
+            mTitleEl.textContent = `📏 ${measureA.name.split(' (')[0]}  ↔  ${measureB.name.split(' (')[0]}`;
+            mTextEl.innerHTML = currentLang === 'vi'
+              ? `<b>${distAU.toFixed(2)} AU</b> (${distMkm < 1000 ? distMkm.toFixed(1) + ' triệu km' : (distMkm / 1000).toFixed(2) + ' tỷ km'}) · Ánh sáng (c): <b>${lightStr}</b> · Voyager 1: <b>~${voyStr}</b>`
+              : `<b>${distAU.toFixed(2)} AU</b> (${distMkm < 1000 ? distMkm.toFixed(1) + 'M km' : (distMkm / 1000).toFixed(2) + 'B km'}) · Light (c): <b>${lightStr}</b> · Voyager 1: <b>~${voyStr}</b>`;
+          }
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+
+        const wikiOpen = !wikiDrawer.classList.contains('collapsed');
+        const wikiLeft = wikiOpen ? wikiDrawer.getBoundingClientRect().left - 12 : window.innerWidth + 100;
+        const placedBoxes = [];
+        const hideAllOverviewLabels = timeScale >= 2592000 && selectedId === 'sun'; // >= 1 Tháng/s in overview
+        const isolateFocusedLabel = timeScale >= 86400 && selectedId !== 'sun';     // >= 1 Ngày/s when locked on a body
+        labelNodes.forEach(({ mesh, lbl, isPlanet }) => {
+          const bid = mesh.userData.bodyId || (mesh.children[0] && mesh.children[0].userData.bodyId);
+          if (
+            !mesh.visible ||
+            (mesh.material && mesh.material.visible === false) ||
+            hideAllOverviewLabels ||
+            (isolateFocusedLabel && bid !== selectedId)
+          ) { lbl.style.display = 'none'; return; }
+          if (lbl.dataset.vi) lbl.textContent = currentLang === 'en' ? lbl.dataset.en : lbl.dataset.vi;
+          mesh.getWorldPosition(wpTmp);
+          tempVec.copy(wpTmp).project(camera);
+          if (tempVec.z < 1) {
+            const lx = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
+            const ly = (-tempVec.y * 0.5 + 0.5) * window.innerHeight;
+            let ok = lx >= 12 && lx + 110 <= wikiLeft && ly >= 16 && ly <= window.innerHeight - 92;
+            if (ok && !isPlanet) {
+              for (const b of placedBoxes) {
+                if (Math.abs(lx - b.x) < 110 && Math.abs(ly - b.y) < 22) { ok = false; break; }
+              }
+            }
+            if (ok) {
+              placedBoxes.push({ x: lx, y: ly });
+              lbl.style.display = 'block'; lbl.style.left = lx + 'px'; lbl.style.top = ly + 'px';
+            } else lbl.style.display = 'none';
+          } else lbl.style.display = 'none';
+        });
+
+        if (ancientGroup.visible) {
+          ancientLabels.forEach(({ pos, lbl }) => {
+            tempVec.copy(pos).project(camera);
+            if (tempVec.z < 1) {
+              const lx = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
+              const ly = (-tempVec.y * 0.5 + 0.5) * window.innerHeight;
+              if (lx >= 12 && lx + 140 <= wikiLeft && ly >= 16 && ly <= window.innerHeight - 92) {
+                lbl.style.display = 'block'; lbl.style.left = lx + 'px'; lbl.style.top = ly + 'px';
+              } else lbl.style.display = 'none';
+            } else lbl.style.display = 'none';
+          });
+        }
+
+        const d = new Date(simTimeMs);
+        uiDate.textContent = d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour12: false });
+        uiSelected.textContent = activeBody.name;
+        uiAu.textContent = activeBody.au.toFixed(2) + ' AU';
+        uiPeriod.textContent = activeBody.periodDays ? activeBody.periodDays.toLocaleString('vi-VN') + ' ngày' : (activeBody.isProbe ? 'Quỹ đạo thoát' : 'Tâm hệ');
+        uiLon.textContent = activeBody.id === 'sun' || activeBody.isProbe || activeBody.isChild ? '--' : activeBody.lonDeg.toFixed(2) + '°';
+
+        fpsFrames++;
+        if (now - fpsLast >= 500) {
+          const fps = Math.round((fpsFrames * 1000) / (now - fpsLast));
+          fpsFrames = 0; fpsLast = now;
+          uiPerf.textContent = fps + ' FPS';
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

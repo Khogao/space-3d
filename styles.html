@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosmic Style Picker — Chọn phong cách cho Milky Way & Solar System 3D</title>
+  <style>
+    :root {
+      --bg: #030712;
+      --card: rgba(10, 18, 34, 0.88);
+      --border: rgba(0, 240, 255, 0.22);
+      --border-hi: #00f0ff;
+      --text: #e6f0ff;
+      --muted: #8ea6c8;
+      --cyan: #00f0ff;
+      --amber: #ffb830;
+      --green: #38f294;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 20% 0%, #0b1830 0%, #030712 65%);
+      color: var(--text);
+      font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5; padding: 24px 20px 140px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .eyebrow {
+      font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--cyan); margin-bottom: 4px;
+    }
+    h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 13.5px; margin-top: 4px; max-width: 680px; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    a.btn, button.btn {
+      appearance: none; text-decoration: none; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 13px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      font-family: ui-monospace, monospace;
+      border: 1px solid var(--border); background: rgba(0, 240, 255, 0.07); color: var(--text);
+      transition: all 0.15s ease;
+    }
+    a.btn:hover, button.btn:hover { border-color: var(--cyan); background: rgba(0, 240, 255, 0.16); }
+    a.btn-amber { border-color: rgba(255, 184, 48, 0.55); background: rgba(255, 184, 48, 0.12); color: var(--amber); }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px;
+      margin-bottom: 32px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: rgba(0, 240, 255, 0.55); }
+    .card.selected {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 2px rgba(255, 184, 48, 0.35), 0 12px 32px rgba(255, 184, 48, 0.15);
+    }
+    .preview-box {
+      position: relative; height: 170px; background: #010308; overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .preview-box canvas { width: 100%; height: 100%; display: block; }
+    .views-tag {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(2, 6, 16, 0.82); border: 1px solid rgba(255, 184, 48, 0.5);
+      color: var(--amber); font-family: ui-monospace, monospace; font-size: 10.5px;
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .style-num {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(2, 6, 16, 0.82); border: 1px solid var(--border);
+      color: var(--cyan); font-family: ui-monospace, monospace; font-size: 10.5px;
+      padding: 2px 7px; border-radius: 4px;
+    }
+    .card-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .card-title { font-size: 16px; font-weight: 700; color: #fff; }
+    .card-creator { font-size: 11.5px; color: var(--cyan); font-family: ui-monospace, monospace; }
+    .card-desc { font-size: 12.5px; color: #cfe0f5; }
+    .traits { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+    .trait {
+      font-size: 10.5px; padding: 2px 7px; border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+    }
+    .card-footer {
+      padding: 12px 16px; border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: nowrap;
+    }
+    .yt-link {
+      font-size: 11.5px; color: #ff7a7a; text-decoration: none; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
+      min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .yt-link:hover { text-decoration: underline; }
+    .pick-btn {
+      padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 11.5px; font-weight: 700;
+      font-family: ui-monospace, monospace; border: 1px solid var(--border);
+      background: rgba(0, 240, 255, 0.1); color: var(--cyan); flex-shrink: 0; white-space: nowrap;
+    }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .card.selected .pick-btn {
+      background: var(--amber); border-color: var(--amber); color: #050a14;
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      overflow-x: auto; padding: 16px;
+    }
+    .table-wrap h2 { font-size: 15px; color: var(--amber); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+    th { color: var(--cyan); font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Sticky selection bar */
+    .sticky-bar {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(6, 14, 30, 0.95); border: 1px solid var(--amber);
+      backdrop-filter: blur(14px); border-radius: 8px; padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: nowrap;
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.7); z-index: 20; max-width: calc(100vw - 24px);
+    }
+    @media (max-width: 720px) { .sticky-bar { flex-wrap: wrap; } }
+    .sticky-bar strong { color: var(--amber); font-size: 13px; }
+    .copied-msg { color: var(--green); font-size: 11.5px; font-family: ui-monospace, monospace; display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">COSMIC VISUAL RESEARCH // STYLE PICKER</div>
+        <h1>Chọn Phong Cách Trực Quan Cho Milky Way & Hệ Mặt Trời 3D</h1>
+        <p class="sub">Tổng hợp 6 phong cách khoa học vũ trụ thẩm mỹ & nhiều lượt xem nhất trên YouTube / WebGL. Mỗi thẻ có minh họa trực quan chạy thực tế + link YouTube tham khảo. Chọn 1 (hoặc kết hợp) rồi báo lại để áp dụng sâu vào artifacts.</p>
+      </div>
+      <div class="nav-links">
+        <a class="btn btn-amber" href="milkyway.html">Mở Milky Way 3D →</a>
+        <a class="btn" href="solar-system.html">Mở Hệ Mặt Trời 3D →</a>
+      </div>
+    </header>
+
+    <section class="grid" id="cards-grid"></section>
+
+    <section class="table-wrap">
+      <h2>Bảng So Sánh Nhanh Kỹ Thuật & Chi Phí GPU</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Phong cách</th>
+            <th>Điểm thẩm mỹ nổi bật</th>
+            <th>Phù hợp nhất cho</th>
+            <th>Độ nhẹ WebGL</th>
+            <th>Tham khảo YouTube / Web</th>
+          </tr>
+        </thead>
+        <tbody id="compare-tbody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <div class="sticky-bar" id="sticky-bar">
+    <div>Đang chọn: <strong id="selected-name">Chưa chọn (Click vào thẻ bất kỳ)</strong></div>
+    <button class="btn btn-amber" id="btn-copy-choice">📋 Copy lựa chọn để gửi Antigravity</button>
+    <span class="copied-msg" id="copied-msg">Đã copy! Dán vào chat nhé.</span>
+  </div>
+
+  <script>
+    const STYLES = [
+      {
+        id: 'cosmos-ndt',
+        num: 'STYLE 01',
+        name: 'Cosmos: A Spacetime Odyssey (Neil deGrasse Tyson)',
+        creator: 'VFX: BUF / Framestore · Ship of the Imagination',
+        views: 'Biểu tượng toàn cầu',
+        desc: 'Đĩa thiên hà hữu cơ với dải bụi tối (dark dust lanes) cắt ngang tinh vân vàng–xanh sâu thẳm; camera lướt mượt đa tầng kiểu Cosmic Address.',
+        traits: ['Dark Dust Lanes', 'Stardust Gold & Blue', 'Camera Glide mượt', 'Cosmic Address'],
+        bestFor: 'Cả Milky Way & Solar System (chuẩn điện ảnh)',
+        perf: 'Rất nhẹ (GLSL 60 FPS)',
+        ytLabel: 'YouTube: Cosmos Cosmic Address',
+        ytUrl: 'https://www.youtube.com/results?search_query=Cosmos+Neil+deGrasse+Tyson+Cosmic+Address+Milky+Way',
+        drawPreview(ctx, w, h, t) {
+          ctx.fillStyle = '#02040a'; ctx.fillRect(0, 0, w, h);
+          const cx = w * 0.5, cy = h * 0.52;
+          const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, w * 0.45);
+          g.addColorStop(0, 'rgba(255, 215, 130, 0.95)');
+          g.addColorStop(0.28, 'rgba(90, 150, 255, 0.42)');
+          g.addColorStop(0.65, 'rgba(20, 35, 80, 0.16)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 420; i++) {
+            const r = 6 + (i / 420) * (w * 0.42);
+            const arm = i % 2 === 0 ? 0 : Math.PI;
+            const a = arm + Math.log(r / 5) * 3.1 + t * 0.15 + Math.sin(i * 12.9898) * 0.45;
+            const x = cx + Math.cos(a) * r;
+            const y = cy + Math.sin(a) * r * 0.42;
+            ctx.fillStyle = r < 34 ? 'rgba(255,220,150,0.85)' : (i % 19 === 0 ? 'rgba(255,100,160,0.9)' : 'rgba(155,205,255,0.75)');
+            ctx.fillRect(x, y, 1.5, 1.5);
+          }
+          // Dark dust lane stroke
+          ctx.strokeStyle = 'rgba(4, 3, 8, 0.65)'; ctx.lineWidth = 5;
+          ctx.beginPath();
+          for (let k = 0; k < 60; k++) {
+            const r = 14 + k * 1.9;
+            const a = Math.log(r / 5) * 3.1 + 0.35 + t * 0.15;
+            const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.42;
+            k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      },
+      {
+        id: 'melodysheep',
+        num: 'STYLE 02',
+        name: 'Melodysheep — High-Contrast Cinema',
+        creator: 'John D. Boswell · Timelapse of the Future',
+        views: '90M+ views',
+        desc: 'Không gian đen tuyệt đối tương phản mạnh với hào quang rực rỡ, HUD cực mảnh tự ẩn (Cinema Mode), cảm giác "chóng mặt vũ trụ".',
+        traits: ['Pitch-Black Contrast', 'HDR Glow', 'Minimal Cinema HUD', 'Dramatic Lighting'],
+        bestFor: 'Trải nghiệm ngắm vũ trụ toàn màn hình',
+        perf: 'Siêu nhẹ (60 FPS)',
+        ytLabel: 'YouTube: Melodysheep Timelapse of the Future',
+        ytUrl: 'https://www.youtube.com/results?search_query=Melodysheep+Timelapse+of+the+Future+The+Sights+of+Space',
+        drawPreview(ctx, w, h, t) {
+          ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, w, h);
+          const cx = w * 0.5, cy = h * 0.5;
+          const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, 78);
+          g.addColorStop(0, '#fff7e0');
+          g.addColorStop(0.22, 'rgba(255,140,35,0.85)');
+          g.addColorStop(0.55, 'rgba(110,30,180,0.22)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+          ctx.fillStyle = '#000'; ctx.fill();
+          ctx.strokeStyle = 'rgba(255,190,90,0.85)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(cx, cy, 68, 14, -0.12 + Math.sin(t) * 0.03, 0, Math.PI * 2); ctx.stroke();
+        }
+      },
+      {
+        id: 'helical-vortex',
+        num: 'STYLE 03',
+        name: 'DjSadhu — Helical Vortex 60°',
+        creator: 'DjSadhu · Our Solar System is a Vortex',
+        views: '9.2M+ views',
+        desc: 'Mặt Trời lao đi ~220 km/s trong Ngân Hà (nghiêng 60°), kéo theo 8 hành tinh vẽ nên các dải xoắn ốc 3D phát sáng rực rỡ phía sau.',
+        traits: ['Vệt xoắn ốc 3D', 'Nghiêng 60° chuẩn', 'Neon Trails', 'Cực hút mắt'],
+        bestFor: 'Solar System 3D (chuyển động trong Ngân Hà)',
+        perf: 'Nhẹ (Vertex Line Ribbon)',
+        ytLabel: 'YouTube: The Helical Model Solar System',
+        ytUrl: 'https://www.youtube.com/results?search_query=The+helical+model+our+solar+system+is+a+vortex',
+        drawPreview(ctx, w, h, t) {
+          ctx.fillStyle = '#020612'; ctx.fillRect(0, 0, w, h);
+          const colors = ['#38bdf8', '#f97316', '#fde047', '#a855f7'];
+          colors.forEach((col, idx) => {
+            ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath();
+            const amp = 14 + idx * 14;
+            for (let x = 10; x < w - 28; x += 3) {
+              const p = x * 0.055 - t * 2.2 + idx;
+              const y = h * 0.5 + Math.sin(p) * amp;
+              x === 10 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          });
+          const sunX = w - 26, sunY = h * 0.5;
+          const sg = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 22);
+          sg.addColorStop(0, '#fff'); sg.addColorStop(0.4, '#ffb830'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = sg; ctx.fillRect(sunX - 24, sunY - 24, 48, 48);
+        }
+      },
+      {
+        id: 'kurzgesagt',
+        num: 'STYLE 04',
+        name: 'Kurzgesagt — Vibrant Scale Editorial',
+        creator: 'Kurzgesagt – In a Nutshell',
+        views: '10M – 35M views',
+        desc: 'Bảng màu rực rỡ (tím đậm, cam san hô, xanh ngọc), phân tầng mốc so sánh quy mô rõ ràng, cực kỳ trực quan cho người xem phổ thông.',
+        traits: ['Scale Anchors', 'Màu phân tầng sắc nét', 'Clean Vector HUD', 'Trực quan cao'],
+        bestFor: 'Bản đồ giáo dục & Wiki tương tác',
+        perf: 'Siêu nhẹ (60 FPS)',
+        ytLabel: 'YouTube: Kurzgesagt Largest Star / Milky Way',
+        ytUrl: 'https://www.youtube.com/results?search_query=Kurzgesagt+The+Largest+Star+in+the+Universe',
+        drawPreview(ctx, w, h, t) {
+          ctx.fillStyle = '#0e0a2a'; ctx.fillRect(0, 0, w, h);
+          const rings = [24, 48, 72, 98];
+          const cols = ['#ff6b6b', '#ffd166', '#06d6a0', '#118ab2'];
+          rings.forEach((r, i) => {
+            ctx.strokeStyle = cols[i]; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, r, 0, Math.PI * 2); ctx.stroke();
+            const a = t * (1.2 - i * 0.22) + i * 1.4;
+            ctx.globalAlpha = 1; ctx.fillStyle = cols[i];
+            ctx.beginPath(); ctx.arc(w * 0.5 + Math.cos(a) * r, h * 0.5 + Math.sin(a) * r, 4.5, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, 10, 0, Math.PI * 2); ctx.fill();
+        }
+      },
+      {
+        id: '100k-stars',
+        num: 'STYLE 05',
+        name: 'Google 100,000 Stars + GPU Spectral Shader',
+        creator: 'Google Data Arts Team & Bruno Simon',
+        views: 'Kinh điển WebGL',
+        desc: '100,000+ ngôi sao chạy thuần GPU tô màu theo phổ nhiệt độ Harvard (O–B–A–F–G–K–M), nhãn DOM siêu nét neo tọa độ 3D.',
+        traits: ['Harvard O-B-A-F-G-K-M', '100% GPU Vertex Shader', 'DOM Labels sắc nét', 'Zoom liên tục'],
+        bestFor: 'Milky Way 3D tốc độ cao 60 FPS',
+        perf: 'Nhẹ nhất (1 Draw Call)',
+        ytLabel: 'Web Demo: Google 100,000 Stars',
+        ytUrl: 'https://stars.chromeexperiments.com/',
+        drawPreview(ctx, w, h, t) {
+          ctx.fillStyle = '#02050c'; ctx.fillRect(0, 0, w, h);
+          const spec = ['#9bb8ff', '#e8f0ff', '#ffe5b4', '#ffc478', '#ff8c5a'];
+          for (let i = 0; i < 240; i++) {
+            const x = ((Math.sin(i * 78.233) * 43758.5453) % 1 + 1) % 1 * w;
+            const y = ((Math.sin(i * 19.191) * 23421.631) % 1 + 1) % 1 * h;
+            const tw = 0.55 + 0.45 * Math.sin(t * 2 + i);
+            ctx.fillStyle = spec[i % spec.length];
+            ctx.globalAlpha = tw;
+            const s = i % 11 === 0 ? 2.6 : 1.3;
+            ctx.fillRect(x, y, s, s);
+          }
+          ctx.globalAlpha = 1;
+        }
+      },
+      {
+        id: 'nasa-eyes',
+        num: 'STYLE 06',
+        name: 'NASA’s Eyes / JPL Astrometrics',
+        creator: 'NASA Jet Propulsion Laboratory',
+        views: 'Chuẩn khoa học NASA',
+        desc: 'Giao diện kỹ thuật NASA sắc lạnh, ranh giới ngày–đêm (terminator) chân thực, hiển thị tàu thăm dò (Voyager, Pioneer, New Horizons) & thông số J2000.',
+        traits: ['JPL Telemetry HUD', 'Fresnel Atmosphere', 'Day/Night Terminator', '5 Tàu Liên Sao'],
+        bestFor: 'Theo dõi quỹ đạo thật & tàu thăm dò',
+        perf: 'Nhẹ (Standard PBR + Fresnel)',
+        ytLabel: 'Web App: NASA Eyes on the Solar System',
+        ytUrl: 'https://eyes.nasa.gov/apps/solar-system/',
+        drawPreview(ctx, w, h, t) {
+          ctx.fillStyle = '#030814'; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(0,240,255,0.18)'; ctx.lineWidth = 1;
+          for (let r = 20; r < 140; r += 26) {
+            ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.55, r * 1.4, r * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+          }
+          const px = w * 0.5, py = h * 0.52;
+          const pg = ctx.createRadialGradient(px - 10, py - 8, 4, px, py, 30);
+          pg.addColorStop(0, '#60c5ff'); pg.addColorStop(0.55, '#1d4ed8'); pg.addColorStop(1, '#040b1a');
+          ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(px, py, 28, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(76, 201, 255, 0.85)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(px, py, 30, -Math.PI * 0.85, Math.PI * 0.25); ctx.stroke();
+        }
+      }
+    ];
+
+    const grid = document.getElementById('cards-grid');
+    const tbody = document.getElementById('compare-tbody');
+    const selectedNameEl = document.getElementById('selected-name');
+    const selectedIds = new Set(['cosmos-ndt', 'helical-vortex']);
+
+    const canvases = [];
+
+    STYLES.forEach((s, idx) => {
+      const card = document.createElement('article');
+      card.className = 'card' + (selectedIds.has(s.id) ? ' selected' : '');
+      card.dataset.id = s.id;
+      card.innerHTML = `
+        <div class="preview-box">
+          <canvas width="360" height="170"></canvas>
+          <span class="style-num">${s.num}</span>
+          <span class="views-tag">${s.views}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${s.name}</div>
+          <div class="card-creator">${s.creator}</div>
+          <div class="card-desc">${s.desc}</div>
+          <div class="traits">${s.traits.map(t => `<span class="trait">${t}</span>`).join('')}</div>
+        </div>
+        <div class="card-footer">
+          <a class="yt-link" href="${s.ytUrl}" target="_blank" rel="noopener">▶ ${s.ytLabel} ↗</a>
+          <button class="pick-btn">${selectedIds.has(s.id) ? '✓ ĐÃ CHỌN' : '+ CHỌN STYLE'}</button>
+        </div>
+      `;
+      const cv = card.querySelector('canvas');
+      canvases.push({ ctx: cv.getContext('2d'), w: cv.width, h: cv.height, draw: s.drawPreview });
+
+      const btn = card.querySelector('.pick-btn');
+      btn.onclick = () => {
+        if (selectedIds.has(s.id)) selectedIds.delete(s.id);
+        else selectedIds.add(s.id);
+        card.classList.toggle('selected', selectedIds.has(s.id));
+        btn.textContent = selectedIds.has(s.id) ? '✓ ĐÃ CHỌN' : '+ CHỌN STYLE';
+        updateSticky();
+      };
+      grid.appendChild(card);
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-family:ui-monospace,monospace;color:var(--cyan);white-space:nowrap;">${s.num}</td>
+        <td><strong>${s.name}</strong></td>
+        <td>${s.traits.join(' · ')}</td>
+        <td>${s.bestFor}</td>
+        <td style="color:var(--green);">${s.perf}</td>
+        <td><a class="yt-link" href="${s.ytUrl}" target="_blank" rel="noopener">Xem tham khảo ↗</a></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    function updateSticky() {
+      const names = STYLES.filter(s => selectedIds.has(s.id)).map(s => s.num + ' (' + s.name.split(' — ')[0].split(':')[0] + ')');
+      selectedNameEl.textContent = names.length ? names.join(' + ') : 'Chưa chọn';
+    }
+    updateSticky();
+
+    document.getElementById('btn-copy-choice').onclick = () => {
+      const names = STYLES.filter(s => selectedIds.has(s.id)).map(s => `${s.num}: ${s.name}`);
+      const text = names.length
+        ? `Áp dụng phong cách sau cho Milky Way & Solar System 3D: ${names.join(' + ')}`
+        : 'Chưa chọn style nào';
+      navigator.clipboard?.writeText(text);
+      const msg = document.getElementById('copied-msg');
+      msg.style.display = 'inline';
+      setTimeout(() => { msg.style.display = 'none'; }, 2500);
+    };
+
+    function loop(now) {
+      const t = now * 0.001;
+      canvases.forEach(c => c.draw(c.ctx, c.w, c.h, t));
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
