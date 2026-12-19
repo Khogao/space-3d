@@ -110,14 +110,14 @@
       }
       .scl-item span { color: #b8c2d1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .scl-item kbd {
-        font-family: ui-monospace, monospace; font-size: 9.5px; font-weight: 600;
+        font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 600;
         padding: 1px 5px; border-radius: 3px; flex-shrink: 0;
         background: rgba(255, 255, 255, 0.07);
         border: 1px solid rgba(255, 255, 255, 0.18);
         color: #f1f5f9;
       }
       @media (max-width: 1160px) {
-        #sc-legend { bottom: 68px; }
+        #sc-legend { bottom: var(--dock-h, 68px); }
       }
       @media (max-width: 760px) {
         #sc-legend { display: none; }
@@ -217,7 +217,7 @@
     // --- Toggleable Bottom-Left Shortcut Legend ---
     const legend = document.createElement('div');
     legend.id = 'sc-legend';
-    let legendOpen = localStorage.getItem('space3d_legend') !== '0';
+    let legendOpen = localStorage.getItem('space3d_legend') === '1';
     document.body.appendChild(legend);
 
     function renderLegend() {

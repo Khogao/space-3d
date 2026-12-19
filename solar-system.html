@@ -2,13 +2,13 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ASTROMETRICS // SOLAR SYSTEM 3D — Helical Vortex & Wiki</title>
   <style>
     :root {
       --bg: #040507;
-      --panel: rgba(12, 14, 18, 0.84);
-      --panel-solid: rgba(13, 15, 20, 0.94);
+      --panel: rgba(10, 12, 16, 0.90);
+      --panel-solid: rgba(11, 13, 18, 0.96);
       --border: rgba(255, 255, 255, 0.14);
       --border-dim: rgba(255, 255, 255, 0.08);
       --text: #eceff4;
@@ -50,7 +50,7 @@
       position: fixed; z-index: 10;
       background: var(--panel);
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 6px;
+      border: 1px solid var(--border); border-radius: 8px;
       padding: 12px 14px; font-size: 12px; line-height: 1.45;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       transition: opacity 0.3s ease;
@@ -78,14 +78,14 @@
     .hud-bottom::-webkit-scrollbar { display: none; }
     .hud-select {
       appearance: none; -webkit-appearance: none;
-      flex: 0 0 auto; height: 28px; line-height: 26px; max-width: 156px;
+      flex: 0 0 auto; height: 28px; line-height: 26px; max-width: 176px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       background: rgba(255, 255, 255, 0.05); color: var(--text);
       border: 1px solid var(--border); border-radius: 999px;
-      padding: 0 22px 0 10px; font-size: 11px; font-weight: 500;
+      padding: 0 26px 0 11px; font-size: 11px; font-weight: 500;
       font-family: ui-monospace, monospace; cursor: pointer; outline: none;
       background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-      background-position: calc(100% - 11px) 50%, calc(100% - 7px) 50%;
+      background-position: calc(100% - 13px) 50%, calc(100% - 9px) 50%;
       background-size: 4px 4px, 4px 4px; background-repeat: no-repeat;
     }
     .hud-select:hover, .hud-select:focus-visible { border-color: rgba(255,255,255,0.4); background-color: rgba(255,255,255,0.1); }
@@ -139,9 +139,8 @@
     }
     button:hover, a.btn:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.34); }
     button.active { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.5); color: #fff; }
-    a.btn-back { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.24); color: var(--text); }
-    button.btn-amber { background: rgba(212, 168, 83, 0.12); border-color: rgba(212, 168, 83, 0.45); color: var(--amber); }
-    button.btn-amber:hover { background: rgba(212, 168, 83, 0.22); border-color: var(--amber); }
+    a.btn-back, button.btn-amber { background: rgba(212, 168, 83, 0.12); border-color: rgba(212, 168, 83, 0.45); color: var(--amber); }
+    a.btn-back:hover, button.btn-amber:hover { background: rgba(212, 168, 83, 0.22); border-color: var(--amber); }
     button.btn-vortex.active {
       background: rgba(212, 168, 83, 0.22); border-color: var(--amber); color: var(--amber);
     }
@@ -150,12 +149,12 @@
 
     /* Wiki Slide-Over Drawer */
     .wiki-drawer {
-      position: fixed; top: 14px; right: 14px; bottom: 68px; width: 356px; max-width: calc(100vw - 28px);
+      position: fixed; top: 14px; right: 14px; bottom: var(--dock-h, 68px); width: 356px; max-width: calc(100vw - 28px);
       z-index: 20; display: flex; flex-direction: column;
       background: var(--panel-solid);
       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border); border-radius: 6px;
-      box-shadow: 0 12px 44px rgba(0, 0, 0, 0.65), 0 0 28px rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--border); border-radius: 8px;
+      box-shadow: 0 12px 44px rgba(0, 0, 0, 0.65);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       user-select: text; -webkit-user-select: text;
     }
@@ -169,12 +168,12 @@
       box-shadow: -6px 0 18px rgba(0, 0, 0, 0.45);
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
-    .wiki-edge-tab:hover { background: rgba(0, 240, 255, 0.16); border-color: var(--cyan); color: #fff; }
+    .wiki-edge-tab:hover { background: rgba(212, 168, 83, 0.14); border-color: rgba(212, 168, 83, 0.55); color: #fff; }
     .wiki-edge-tab:active { cursor: grabbing; }
     .wiki-edge-tab .tab-arrow { font-size: 15px; line-height: 1; font-weight: 700; transition: transform 0.25s ease; }
     .wiki-edge-tab .tab-text {
       writing-mode: vertical-rl; text-orientation: mixed;
-      font-size: 9.5px; letter-spacing: 0.14em; font-weight: 700;
+      font-size: 10.5px; letter-spacing: 0.14em; font-weight: 700;
     }
     .wiki-drawer:not(.collapsed) .wiki-edge-tab .tab-arrow { transform: rotate(180deg); }
     .wiki-header {
@@ -191,8 +190,8 @@
       color: var(--text); font-size: 13px; outline: none;
     }
     .wiki-search-bar input:focus { border-color: var(--cyan); }
-    .wiki-cats { display: flex; flex-wrap: wrap; gap: 4px; }
-    .wiki-cats button { padding: 3px 8px; font-size: 10.5px; }
+    .wiki-cats { display: flex; flex-wrap: wrap; gap: 5px; }
+    .wiki-cats button { padding: 5px 9px; font-size: 11px; border-radius: 6px; }
 
     .wiki-body {
       flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px;
@@ -200,16 +199,16 @@
     }
     .wiki-list { display: flex; flex-direction: column; gap: 6px; }
     .wiki-item {
-      padding: 9px 11px; border-radius: 5px; cursor: pointer;
+      padding: 9px 11px; border-radius: 6px; cursor: pointer;
       border: 1px solid var(--border-dim); background: rgba(255, 255, 255, 0.025);
       transition: all 0.15s ease;
     }
-    .wiki-item:hover { border-color: var(--cyan); background: rgba(0, 240, 255, 0.08); }
+    .wiki-item:hover { border-color: rgba(138, 176, 212, 0.55); background: rgba(138, 176, 212, 0.09); }
     .wiki-item-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .wiki-item-title { font-weight: 700; font-size: 13px; color: #fff; }
     .wiki-item-cat {
-      font-family: ui-monospace, monospace; font-size: 9.5px; padding: 1px 6px; border-radius: 3px;
-      background: rgba(0, 240, 255, 0.12); color: var(--cyan); text-transform: uppercase;
+      font-family: ui-monospace, monospace; font-size: 10px; padding: 2px 6px; border-radius: 4px;
+      background: rgba(138, 176, 212, 0.14); color: var(--cyan); text-transform: uppercase;
     }
     .wiki-item-desc { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
 
@@ -228,8 +227,8 @@
     .wiki-subtitle { font-size: 11.5px; color: var(--cyan); font-family: ui-monospace, monospace; margin-bottom: 10px; }
     .wiki-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .wiki-infobox {
-      border: 1px solid var(--border); background: rgba(0, 240, 255, 0.04);
-      border-radius: 5px; padding: 9px 11px; margin-bottom: 12px; font-size: 11.5px;
+      border: 1px solid var(--border); background: rgba(138, 176, 212, 0.05);
+      border-radius: 6px; padding: 9px 11px; margin-bottom: 12px; font-size: 11.5px;
     }
     .wiki-infobox-title {
       font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 700;
@@ -269,7 +268,7 @@
       border-radius: 5px; padding: 7px 9px;
     }
     .wiki-scale-k {
-      font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: 0.06em;
+      font-family: ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.04em;
       text-transform: uppercase; color: var(--muted); margin-bottom: 2px;
     }
     .wiki-scale-v {
@@ -334,8 +333,10 @@
         border-radius: 999px;
       }
       .hud-bottom::-webkit-scrollbar { display: none; }
-      .hud-select { height: 30px; line-height: 28px; max-width: 126px; font-size: 10.5px; padding: 0 18px 0 8px; }
-      .hud-bottom button, .hud-bottom a.btn { height: 30px; min-height: 30px; padding: 0 9px; font-size: 10.5px; }
+      .hud-select { height: 38px; line-height: 36px; max-width: 146px; font-size: 11.5px; padding: 0 22px 0 10px; }
+      .hud-bottom button, .hud-bottom a.btn { height: 38px; min-height: 38px; padding: 0 11px; font-size: 11.5px; }
+      #btn-wiki-close { min-width: 34px; min-height: 34px; justify-content: center; }
+      .wiki-cats button { min-height: 30px; padding: 4px 10px; }
       #btn-shortcuts { display: none !important; }
       #btn-toggle-wiki { display: inline-flex !important; }
       .sep { display: none; }
@@ -343,7 +344,7 @@
       /* iOS Bottom Sheet Wiki Drawer + prevent Safari input auto-zoom (16px) */
       .wiki-drawer {
         top: auto; left: 8px; right: 8px; width: auto;
-        bottom: calc(50px + max(8px, env(safe-area-inset-bottom)));
+        bottom: calc(58px + max(8px, env(safe-area-inset-bottom)));
         max-height: 58dvh; border-radius: 14px;
       }
       .wiki-drawer.collapsed { transform: translateY(calc(100% + 90px)); }
@@ -476,28 +477,28 @@
       <option value="newhorizons">Tàu New Horizons (62 AU)</option>
     </select>
     <select id="sel-speed" class="hud-select" aria-label="Tốc độ mô phỏng">
-      <option value="1" selected>Tốc độ: 1× Realtime</option>
-      <option value="60">Tốc độ: 1 Phút/s</option>
-      <option value="3600">Tốc độ: 1 Giờ/s</option>
-      <option value="86400">Tốc độ: 1 Ngày/s</option>
-      <option value="604800">Tốc độ: 1 Tuần/s</option>
-      <option value="2592000">Tốc độ: 1 Tháng/s</option>
-      <option value="31557600">Tốc độ: 1 Năm/s</option>
-      <option value="315576000">Tốc độ: 10 Năm/s</option>
-      <option value="0">Tốc độ: Tạm dừng</option>
-      <option value="custom">⚙ Tốc độ tùy ý...</option>
+      <option value="1" selected>1× Thực tế</option>
+      <option value="60">1 Phút/s</option>
+      <option value="3600">1 Giờ/s</option>
+      <option value="86400">1 Ngày/s</option>
+      <option value="604800">1 Tuần/s</option>
+      <option value="2592000">1 Tháng/s</option>
+      <option value="31557600">1 Năm/s</option>
+      <option value="315576000">10 Năm/s</option>
+      <option value="0">Tạm dừng</option>
+      <option value="custom">⚙ Tùy ý...</option>
     </select>
     <select id="sel-mode" class="hud-select" aria-label="Chế độ trực quan">
-      <option value="normal" selected>Chế độ: Chuẩn (J2000)</option>
-      <option value="vortex">Chế độ: Helical Vortex 60°</option>
-      <option value="gravity">Chế độ: Không–Thời Gian (Einstein)</option>
-      <option value="spiro">Chế độ: Vũ Điệu Hoa (Trái Đất–Kim)</option>
-      <option value="light">Chế độ: Sóng Ánh Sáng (c)</option>
-      <option value="habitable">Chế độ: Vùng Sự Sống & Đường Băng</option>
-      <option value="ancient">Chế độ: Sao Cổ Đại & Bắc Đẩu</option>
+      <option value="normal" selected>Chuẩn J2000</option>
+      <option value="vortex">Xoắn ốc 60°</option>
+      <option value="gravity">Hố hấp dẫn</option>
+      <option value="spiro">Vũ điệu Hoa</option>
+      <option value="light">Sóng Ánh Sáng</option>
+      <option value="habitable">Vùng Sự Sống</option>
+      <option value="ancient">Sao Cổ Đại</option>
     </select>
     <select id="sel-epoch" class="hud-select" aria-label="Cỗ máy thời gian lịch sử">
-      <option value="now" selected>Thời điểm: Hiện tại (Live)</option>
+      <option value="now" selected>Hiện tại (Live)</option>
       <option value="1610-01-07">1610: Galileo thấy 4 Mặt Trăng Sao Mộc</option>
       <option value="1846-09-23">1846: Phát hiện Sao Hải Vương</option>
       <option value="1930-02-18">1930: Phát hiện Sao Diêm Vương</option>
@@ -527,13 +528,13 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/DRACOLoader.js"></script>
   <script src="probes3d.js?v=6"></script>
   <script src="poi3d.js?v=3"></script>
-  <script src="shortcuts.js?v=3"></script>
+  <script src="shortcuts.js?v=4"></script>
   <script>
     (function () {
       const wrap = document.getElementById('canvas-wrap');
       const scene = new THREE.Scene();
 
-      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 3000);
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 12000);
       camera.position.set(0, 52, 96);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -622,7 +623,7 @@
       controls.dampingFactor = 0.045;
       controls.enablePan = true;
       controls.minDistance = 0.28;
-      controls.maxDistance = 600;
+      controls.maxDistance = 1600;
 
       // Authentic single-star Solar illumination: ONLY the Sun at (0,0,0) lights the day hemisphere of every planet!
       const ambLight = new THREE.AmbientLight(0x1b2436, 0.14);
@@ -963,7 +964,7 @@
         { id: 'halebopp',name: 'Sao chổi Hale-Bopp',     au: 42.0,  orbitR: 54.0, ecc: 0.78,  inclDeg: 89.4,   nodeDeg: 282.5, periDeg: 53.1,   rad: 0.30, periodDays: 42000,  rotHours: 11.46,   L0: 62.0,  color: '#cbdcf2', isComet: true, isSpecial: true },
         { id: 'neowise', name: 'Sao chổi NEOWISE',       au: 32.0,  orbitR: 48.0, ecc: 0.76,  inclDeg: 128.9,  nodeDeg: 61.0,  periDeg: 98.3,   rad: 0.26, periodDays: 36000,  rotHours: 7.58,    L0: 320.0, color: '#b4d2f0', isComet: true, isSpecial: true },
         { id: 'comet67p',name: 'Sao chổi 67P (Rosetta)', au: 3.46,  orbitR: 28.0, ecc: 0.641, inclDeg: 7.04,   nodeDeg: 50.15, periDeg: 62.9,   rad: 0.22, periodDays: 2352,   rotHours: 12.4,    L0: 18.0,  color: '#a3bfd8', isComet: true, isSpecial: true },
-        { id: 'oumuamua',name: "Khách liên sao 'Oumuamua", au: 48.0, orbitR: 60.0, ecc: 0.82, inclDeg: 122.7,  nodeDeg: 24.6,  periDeg: 266.3,  rad: 0.28, periodDays: 18000,  rotHours: 7.3,     L0: 300.0, color: '#c4836e', isOumuamua: true, isSpecial: true },
+        { id: 'oumuamua',name: "Khách liên sao 'Oumuamua", au: 50.0, au2026: 50.0, auPerYr: 5.55, periYr: 2017.79, dir: [-0.36, 0.48, -0.80], rad: 0.28, periodDays: 0, rotHours: 7.3, color: '#c4836e', isOumuamua: true, isHyperbolic: true, isSpecial: true },
         { id: 'parker',  name: 'Tàu Parker Solar Probe', au: 0.05,  orbitR: 6.3,  ecc: 0.34,  inclDeg: 3.4,    nodeDeg: 18.0,  periDeg: 45.0,   rad: 0.35, periodDays: 88.0,   L0: 42.0,  launchYr: 2018.61, color: '#d4a853', isParker: true, isSpecial: true },
         // 5 Interstellar Probes with real launch year, 2026 AU, AU/year escape rate & unit departure vector!
         { id: 'voyager1',    name: 'Voyager 1',    au: 166, au2026: 166, auPerYr: 3.57, launchYr: 1977.7, dir: [ 0.69,  0.34, -0.63], rad: 0.36, periodDays: 0, color: '#ffb830', isProbe: true, isSpecial: true },
@@ -1162,10 +1163,25 @@
         if (p.isProbe) {
           mesh = window.createSpacecraftModel(p.id, 1.35);
           probeDirVec = new THREE.Vector3(...p.dir).normalize();
-          const initR = 38 + p.au2026 * 0.32;
+          const initR = 64.0 + (p.au2026 - 30) * 0.45;
           mesh.position.copy(probeDirVec).multiplyScalar(initR);
           const toSun = probeDirVec.clone().negate();
           mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), toSun);
+          // Crisp color-coded beacon dot so interstellar probes stay clearly visible as they cruise outward at >= 1 Yr/s
+          const beacon = new THREE.Mesh(
+            new THREE.SphereGeometry(0.42, 12, 12),
+            new THREE.MeshBasicMaterial({ color: p.color, transparent: true, opacity: 0.88 })
+          );
+          beacon.userData.bodyId = p.id;
+          mesh.add(beacon);
+        } else if (p.isHyperbolic) {
+          const bodyGeo = makeRockyGeo(p.rad, 60.0);
+          mesh = new THREE.Mesh(bodyGeo, makePhotoMaterial(p.id));
+          mesh.scale.set(3.2, 0.45, 0.55);
+          mesh.userData.bodyId = p.id;
+          probeDirVec = new THREE.Vector3(...p.dir).normalize();
+          const initR = 64.0 + (p.au2026 - 30) * 0.45;
+          mesh.position.copy(probeDirVec).multiplyScalar(initR);
         } else if (p.isParker) {
           mesh = window.createSpacecraftModel('parker', 0.45);
         } else if (p.isComet) {
@@ -1321,14 +1337,15 @@
 
         // Legacy cone block removed — comets now built with buildRealisticComet() above!
 
-        if (p.isProbe) {
+        if (p.isProbe || p.isHyperbolic) {
           probeLine = new THREE.Line(
             new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), mesh.position.clone()]),
-            new THREE.LineBasicMaterial({ color: p.color, transparent: true, opacity: 0.26 })
+            new THREE.LineBasicMaterial({ color: p.color, transparent: true, opacity: p.isProbe ? 0.52 : 0.34 })
           );
+          probeLine.frustumCulled = false;
           probeLine.userData.bodyId = p.id;
           probeLine.userData.baseColor = probeLine.material.color.getHex();
-          probeLine.userData.baseOpacity = 0.26;
+          probeLine.userData.baseOpacity = p.isProbe ? 0.52 : 0.34;
           systemGroup.add(probeLine);
           orbitLines.push(probeLine);
         }
@@ -1348,8 +1365,8 @@
             selectBody(p.id, true); openWikiArticle(p.id);
           };
           poiLayer.appendChild(lbl);
-          if (isMajorPlanet) labelNodes.unshift({ mesh, lbl, isPlanet: true });
-          else labelNodes.push({ mesh, lbl, isPlanet: false });
+          if (isMajorPlanet) labelNodes.unshift({ mesh, lbl, isPlanet: true, bodyId: p.id, isEscape: false });
+          else labelNodes.push({ mesh, lbl, isPlanet: false, bodyId: p.id, isEscape: !!(p.isProbe || p.isHyperbolic) });
         }
 
         bodies.push({ ...p, mesh, orbitAnchor, moonMesh, tailMesh, probeDirVec, probeLine, lonDeg: 0 });
@@ -1765,9 +1782,9 @@
           wikiBack: '← Mục lục',
           searchPh: 'Tìm Mặt Trời, Trái Đất, Europa, JWST, Halley...',
           cats: { all: 'Tất cả', planet: 'Hành tinh', moon: 'Mặt Trăng', dwarf: 'Hành tinh lùn', comet: 'Sao chổi & Tàu' },
-          modes: { normal: 'Chế độ: Quỹ đạo chuẩn (J2000)', vortex: 'Chế độ: Xoắn ốc Thiên hà 60°', gravity: 'Chế độ: Không–Thời Gian (Einstein)', spiro: 'Chế độ: Vũ Điệu Hoa (Trái Đất–Kim)', light: 'Chế độ: Sóng Ánh Sáng (c)', habitable: 'Chế độ: Vùng Sự Sống & Đường Băng', ancient: 'Chế độ: Sao Cổ Đại & Bắc Đẩu' },
+          modes: { normal: 'Chuẩn J2000', vortex: 'Xoắn ốc 60°', gravity: 'Hố hấp dẫn', spiro: 'Vũ điệu Hoa', light: 'Sóng Ánh Sáng', habitable: 'Vùng Sự Sống', ancient: 'Sao Cổ Đại' },
           orbit: 'Quỹ đạo', mwLink: '← Ngân Hà', flyBtn: '🎯 Khóa camera 3D',
-          speed: { '1': 'Tốc độ: 1× Thời gian thực', '60': 'Tốc độ: 1 Phút/s', '3600': 'Tốc độ: 1 Giờ/s', '86400': 'Tốc độ: 1 Ngày/s', '604800': 'Tốc độ: 1 Tuần/s', '2592000': 'Tốc độ: 1 Tháng/s', '31557600': 'Tốc độ: 1 Năm/s', '315576000': 'Tốc độ: 10 Năm/s', '0': 'Tốc độ: Tạm dừng', 'custom': '⚙ Tốc độ tùy ý...' },
+          speed: { '1': '1× Thực tế', '60': '1 Phút/s', '3600': '1 Giờ/s', '86400': '1 Ngày/s', '604800': '1 Tuần/s', '2592000': '1 Tháng/s', '31557600': '1 Năm/s', '315576000': '10 Năm/s', '0': 'Tạm dừng', 'custom': '⚙ Tùy ý...' },
           infobox: 'Thông số thiên văn', overview: 'Tổng quan', facts: 'Điểm nổi bật',
           quoteAttr: '— Góc nhìn Vũ trụ · Neil deGrasse Tyson'
         },
@@ -1783,9 +1800,9 @@
           wikiBack: '← Index',
           searchPh: 'Search Sun, Earth, Europa, JWST, Halley, Voyager...',
           cats: { all: 'All', planet: 'Planets', moon: 'Moons', dwarf: 'Dwarf Planets', comet: 'Comets & Probes' },
-          modes: { normal: 'Mode: Planar (J2000)', vortex: 'Mode: Helical Vortex 60°', gravity: 'Mode: Einstein Gravity Well', spiro: 'Mode: Earth–Venus Spirograph', light: 'Mode: Speed of Light Pulse (c)', habitable: 'Mode: Habitable Zone & Frost Line', ancient: 'Mode: Ancient Stars & Polaris' },
+          modes: { normal: 'Planar J2000', vortex: 'Helical Vortex', gravity: 'Gravity Well', spiro: 'Spirograph', light: 'Light Wave (c)', habitable: 'Habitable Zone', ancient: 'Ancient Stars' },
           orbit: 'Orbits', mwLink: '← Milky Way', flyBtn: '🎯 Lock 3D Camera',
-          speed: { '1': 'Speed: 1× Realtime', '60': 'Speed: 1 Min/s', '3600': 'Speed: 1 Hr/s', '86400': 'Speed: 1 Day/s', '604800': 'Speed: 1 Wk/s', '2592000': 'Speed: 1 Mo/s', '31557600': 'Speed: 1 Yr/s', '315576000': 'Speed: 10 Yr/s', '0': 'Speed: Paused', 'custom': '⚙ Custom Speed...' },
+          speed: { '1': '1× Realtime', '60': '1 Min/s', '3600': '1 Hr/s', '86400': '1 Day/s', '604800': '1 Wk/s', '2592000': '1 Mo/s', '31557600': '1 Yr/s', '315576000': '10 Yr/s', '0': 'Paused', 'custom': '⚙ Custom...' },
           infobox: 'Astronomical Data', overview: 'Overview', facts: 'Highlights',
           quoteAttr: '— Cosmic Perspective · Neil deGrasse Tyson'
         }
@@ -2492,13 +2509,25 @@
             }
             return;
           }
-          if (b.isProbe && b.probeDirVec) {
-            // Real interstellar escape motion! (e.g. Voyager 1 = 3.57 AU/year outward from launchYr)
-            const liveAu = Math.max(1.0, b.au2026 + (simYear - 2026.97) * b.auPerYr);
+          if ((b.isProbe || b.isHyperbolic) && b.probeDirVec) {
+            // Real interstellar escape motion! (Voyager 1 = 3.57 AU/yr, Voyager 2 = 3.24, Pioneer 10 = 2.51, Pioneer 11 = 2.36, New Horizons = 2.90, 'Oumuamua = 5.55 AU/yr)
+            let liveAu, dirSign = 1;
+            if (b.isHyperbolic) {
+              const dtYr = simYear - b.periYr;
+              liveAu = Math.hypot(0.25, dtYr * b.auPerYr);
+              dirSign = dtYr >= 0 ? 1 : -1;
+              if (b.rotHours) b.mesh.rotation.y = ((daysSinceJ2000 * 24.0 / b.rotHours) % 1) * Math.PI * 2;
+            } else {
+              liveAu = Math.max(1.0, b.au2026 + (simYear - 2026.97) * b.auPerYr);
+            }
             b.au = liveAu;
-            // Smooth visual radial mapping (1 AU -> 15.5, 30 AU -> 64, 62+ AU -> outer space)
-            const visR = liveAu <= 30 ? (15.5 + ((liveAu - 1) / 29) * 48.5) : (64.0 + (liveAu - 30) * 0.38);
-            b.mesh.position.copy(b.probeDirVec).multiplyScalar(visR);
+            // Smooth radial mapping: 1..30 AU -> 15.5..64, 30..600 AU -> linear outward (clearly visible at >= 1 Yr/s), 600+ AU -> soft-log so never clips far plane
+            const visR = liveAu <= 30
+              ? (15.5 + ((liveAu - 1) / 29) * 48.5)
+              : (liveAu <= 600
+                ? (64.0 + (liveAu - 30) * 0.45)
+                : (320.5 + Math.log1p((liveAu - 600) / 220) * 95.0));
+            b.mesh.position.copy(b.probeDirVec).multiplyScalar(visR * dirSign);
             if (b.probeLine) {
               const pAttr = b.probeLine.geometry.attributes.position;
               pAttr.setXYZ(1, b.mesh.position.x, b.mesh.position.y, b.mesh.position.z);
@@ -2660,17 +2689,36 @@
         const wikiOpen = !wikiDrawer.classList.contains('collapsed');
         const wikiLeft = wikiOpen ? wikiDrawer.getBoundingClientRect().left - 12 : window.innerWidth + 100;
         const placedBoxes = [];
+        function formatEscapeDist(au) {
+          if (au >= 6324) return (au / 63241.077).toFixed(2) + ' ly';
+          if (au >= 1000) return Math.round(au).toLocaleString(currentLang === 'vi' ? 'vi-VN' : 'en-US') + ' AU';
+          return au.toFixed(1) + ' AU';
+        }
         const hideAllOverviewLabels = timeScale >= 2592000 && selectedId === 'sun'; // >= 1 Tháng/s in overview
         const isolateFocusedLabel = timeScale >= 86400 && selectedId !== 'sun';     // >= 1 Ngày/s when locked on a body
-        labelNodes.forEach(({ mesh, lbl, isPlanet }) => {
-          const bid = mesh.userData.bodyId || (mesh.children[0] && mesh.children[0].userData.bodyId);
+        const closePlanetInspect = selectedId !== 'sun' && camera.position.distanceTo(controls.target) < 12;
+        labelNodes.forEach(({ mesh, lbl, isPlanet, bodyId, isEscape }) => {
+          const bid = bodyId || mesh.userData.bodyId || (mesh.children[0] && mesh.children[0].userData.bodyId);
+          // Keep interstellar escape probes/Oumuamua labels visible even at >= 1 Yr/s overview so user sees live outward flight & climbing AU!
+          const hideForOverview = hideAllOverviewLabels && !isEscape;
+          // Hide distant background comet/dwarf labels when zoomed tightly onto a planet so they never float across the planet's face!
+          const hideBgDuringCloseup = closePlanetInspect && bid !== selectedId && !isPlanet && bid !== 'jwst';
           if (
             !mesh.visible ||
             (mesh.material && mesh.material.visible === false) ||
-            hideAllOverviewLabels ||
+            hideForOverview ||
+            hideBgDuringCloseup ||
             (isolateFocusedLabel && bid !== selectedId)
           ) { lbl.style.display = 'none'; return; }
-          if (lbl.dataset.vi) lbl.textContent = currentLang === 'en' ? lbl.dataset.en : lbl.dataset.vi;
+          if (lbl.dataset.vi) {
+            const baseTxt = currentLang === 'en' ? lbl.dataset.en : lbl.dataset.vi;
+            if (isEscape) {
+              const bObj = bodies.find(x => x.id === bid);
+              lbl.textContent = bObj ? `${baseTxt} · ${formatEscapeDist(bObj.au)}` : baseTxt;
+            } else {
+              lbl.textContent = baseTxt;
+            }
+          }
           mesh.getWorldPosition(wpTmp);
           tempVec.copy(wpTmp).project(camera);
           if (tempVec.z < 1) {
@@ -2705,9 +2753,9 @@
         const d = new Date(simTimeMs);
         uiDate.textContent = d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour12: false });
         uiSelected.textContent = activeBody.name;
-        uiAu.textContent = activeBody.au.toFixed(2) + ' AU';
-        uiPeriod.textContent = activeBody.periodDays ? activeBody.periodDays.toLocaleString('vi-VN') + ' ngày' : (activeBody.isProbe ? 'Quỹ đạo thoát' : 'Tâm hệ');
-        uiLon.textContent = activeBody.id === 'sun' || activeBody.isProbe || activeBody.isChild ? '--' : activeBody.lonDeg.toFixed(2) + '°';
+        uiAu.textContent = activeBody.au >= 6324 ? (activeBody.au / 63241.077).toFixed(2) + ' ly' : activeBody.au.toFixed(2) + ' AU';
+        uiPeriod.textContent = activeBody.periodDays ? activeBody.periodDays.toLocaleString('vi-VN') + ' ngày' : ((activeBody.isProbe || activeBody.isHyperbolic) ? (currentLang === 'en' ? 'Escape Trajectory' : 'Quỹ đạo thoát') : (currentLang === 'en' ? 'System Core' : 'Tâm hệ'));
+        uiLon.textContent = activeBody.id === 'sun' || activeBody.isProbe || activeBody.isHyperbolic || activeBody.isChild ? '--' : activeBody.lonDeg.toFixed(2) + '°';
 
         fpsFrames++;
         if (now - fpsLast >= 500) {
@@ -2717,10 +2765,20 @@
         }
       }
 
+      const hudBottomEl = document.querySelector('.hud-bottom');
+      function syncDockLayout() {
+        if (!hudBottomEl) return;
+        const h = Math.ceil(hudBottomEl.getBoundingClientRect().height) + 24;
+        document.documentElement.style.setProperty('--dock-h', h + 'px');
+      }
+      if (window.ResizeObserver && hudBottomEl) new ResizeObserver(syncDockLayout).observe(hudBottomEl);
+      syncDockLayout();
+
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
+        syncDockLayout();
       });
 
       requestAnimationFrame(animate);

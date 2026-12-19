@@ -2,13 +2,13 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ASTROMETRICS // MILKY WAY 3D — Cosmic Perspective</title>
   <style>
     :root {
       --bg: #040507;
-      --panel: rgba(12, 14, 18, 0.84);
-      --panel-solid: rgba(13, 15, 20, 0.94);
+      --panel: rgba(10, 12, 16, 0.90);
+      --panel-solid: rgba(11, 13, 18, 0.96);
       --border: rgba(255, 255, 255, 0.14);
       --border-dim: rgba(255, 255, 255, 0.08);
       --text: #eceff4;
@@ -51,7 +51,7 @@
       position: fixed; z-index: 10;
       background: var(--panel);
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 6px;
+      border: 1px solid var(--border); border-radius: 8px;
       padding: 12px 14px; font-size: 12px; line-height: 1.45;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       transition: opacity 0.3s ease;
@@ -79,14 +79,14 @@
     .hud-bottom::-webkit-scrollbar { display: none; }
     .hud-select {
       appearance: none; -webkit-appearance: none;
-      flex: 0 0 auto; height: 28px; line-height: 26px; max-width: 156px;
+      flex: 0 0 auto; height: 28px; line-height: 26px; max-width: 176px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       background: rgba(255, 255, 255, 0.05); color: var(--text);
       border: 1px solid var(--border); border-radius: 999px;
-      padding: 0 22px 0 10px; font-size: 11px; font-weight: 500;
+      padding: 0 26px 0 11px; font-size: 11px; font-weight: 500;
       font-family: ui-monospace, monospace; cursor: pointer; outline: none;
       background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-      background-position: calc(100% - 11px) 50%, calc(100% - 7px) 50%;
+      background-position: calc(100% - 13px) 50%, calc(100% - 9px) 50%;
       background-size: 4px 4px, 4px 4px; background-repeat: no-repeat;
     }
     .hud-select:hover, .hud-select:focus-visible { border-color: rgba(255,255,255,0.4); background-color: rgba(255,255,255,0.1); }
@@ -150,12 +150,12 @@
 
     /* Wiki Slide-Over Drawer */
     .wiki-drawer {
-      position: fixed; top: 14px; right: 14px; bottom: 68px; width: 356px; max-width: calc(100vw - 28px);
+      position: fixed; top: 14px; right: 14px; bottom: var(--dock-h, 68px); width: 356px; max-width: calc(100vw - 28px);
       z-index: 20; display: flex; flex-direction: column;
       background: var(--panel-solid);
       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border); border-radius: 6px;
-      box-shadow: 0 12px 44px rgba(0, 0, 0, 0.65), 0 0 28px rgba(0, 240, 255, 0.1);
+      border: 1px solid var(--border); border-radius: 8px;
+      box-shadow: 0 12px 44px rgba(0, 0, 0, 0.65);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       user-select: text; -webkit-user-select: text;
     }
@@ -169,12 +169,12 @@
       box-shadow: -6px 0 18px rgba(0, 0, 0, 0.45);
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
-    .wiki-edge-tab:hover { background: rgba(0, 240, 255, 0.16); border-color: var(--cyan); color: #fff; }
+    .wiki-edge-tab:hover { background: rgba(212, 168, 83, 0.14); border-color: rgba(212, 168, 83, 0.55); color: #fff; }
     .wiki-edge-tab:active { cursor: grabbing; }
     .wiki-edge-tab .tab-arrow { font-size: 15px; line-height: 1; font-weight: 700; transition: transform 0.25s ease; }
     .wiki-edge-tab .tab-text {
       writing-mode: vertical-rl; text-orientation: mixed;
-      font-size: 9.5px; letter-spacing: 0.14em; font-weight: 700;
+      font-size: 10.5px; letter-spacing: 0.14em; font-weight: 700;
     }
     .wiki-drawer:not(.collapsed) .wiki-edge-tab .tab-arrow { transform: rotate(180deg); }
     .wiki-header {
@@ -191,8 +191,8 @@
       color: var(--text); font-size: 13px; outline: none;
     }
     .wiki-search-bar input:focus { border-color: var(--cyan); }
-    .wiki-cats { display: flex; flex-wrap: wrap; gap: 4px; }
-    .wiki-cats button { padding: 3px 8px; font-size: 10.5px; }
+    .wiki-cats { display: flex; flex-wrap: wrap; gap: 5px; }
+    .wiki-cats button { padding: 5px 9px; font-size: 11px; border-radius: 6px; }
 
     .wiki-body {
       flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px;
@@ -200,16 +200,16 @@
     }
     .wiki-list { display: flex; flex-direction: column; gap: 6px; }
     .wiki-item {
-      padding: 9px 11px; border-radius: 5px; cursor: pointer;
+      padding: 9px 11px; border-radius: 6px; cursor: pointer;
       border: 1px solid var(--border-dim); background: rgba(255, 255, 255, 0.025);
       transition: all 0.15s ease;
     }
-    .wiki-item:hover { border-color: var(--cyan); background: rgba(0, 240, 255, 0.08); }
+    .wiki-item:hover { border-color: rgba(138, 176, 212, 0.55); background: rgba(138, 176, 212, 0.09); }
     .wiki-item-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .wiki-item-title { font-weight: 700; font-size: 13px; color: #fff; }
     .wiki-item-cat {
-      font-family: ui-monospace, monospace; font-size: 9.5px; padding: 1px 6px; border-radius: 3px;
-      background: rgba(0, 240, 255, 0.12); color: var(--cyan); text-transform: uppercase;
+      font-family: ui-monospace, monospace; font-size: 10px; padding: 2px 6px; border-radius: 4px;
+      background: rgba(138, 176, 212, 0.14); color: var(--cyan); text-transform: uppercase;
     }
     .wiki-item-desc { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
 
@@ -230,8 +230,8 @@
     .wiki-subtitle { font-size: 11.5px; color: var(--cyan); font-family: ui-monospace, monospace; margin-bottom: 10px; }
     .wiki-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .wiki-infobox {
-      border: 1px solid var(--border); background: rgba(0, 240, 255, 0.04);
-      border-radius: 5px; padding: 9px 11px; margin-bottom: 12px; font-size: 11.5px;
+      border: 1px solid var(--border); background: rgba(138, 176, 212, 0.05);
+      border-radius: 6px; padding: 9px 11px; margin-bottom: 12px; font-size: 11.5px;
     }
     .wiki-infobox-title {
       font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 700;
@@ -271,7 +271,7 @@
       border-radius: 5px; padding: 7px 9px;
     }
     .wiki-scale-k {
-      font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: 0.06em;
+      font-family: ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.04em;
       text-transform: uppercase; color: var(--muted); margin-bottom: 2px;
     }
     .wiki-scale-v {
@@ -346,8 +346,10 @@
         border-radius: 999px;
       }
       .hud-bottom::-webkit-scrollbar { display: none; }
-      .hud-select { height: 30px; line-height: 28px; max-width: 126px; font-size: 10.5px; padding: 0 18px 0 8px; }
-      .hud-bottom button, .hud-bottom a.btn { height: 30px; min-height: 30px; padding: 0 9px; font-size: 10.5px; }
+      .hud-select { height: 38px; line-height: 36px; max-width: 146px; font-size: 11.5px; padding: 0 22px 0 10px; }
+      .hud-bottom button, .hud-bottom a.btn { height: 38px; min-height: 38px; padding: 0 11px; font-size: 11.5px; }
+      #btn-wiki-close { min-width: 34px; min-height: 34px; justify-content: center; }
+      .wiki-cats button { min-height: 30px; padding: 4px 10px; }
       #btn-shortcuts { display: none !important; }
       #btn-toggle-wiki { display: inline-flex !important; }
       .sep { display: none; }
@@ -355,7 +357,7 @@
       /* iOS Bottom Sheet Wiki Drawer + prevent Safari input auto-zoom (16px) */
       .wiki-drawer {
         top: auto; left: 8px; right: 8px; width: auto;
-        bottom: calc(50px + max(8px, env(safe-area-inset-bottom)));
+        bottom: calc(58px + max(8px, env(safe-area-inset-bottom)));
         max-height: 58dvh; border-radius: 14px;
       }
       .wiki-drawer.collapsed { transform: translateY(calc(100% + 90px)); }
@@ -449,28 +451,28 @@
 
   <div class="hud hud-bottom">
     <select id="sel-cam" class="hud-select" aria-label="Góc nhìn camera">
-      <option value="top" selected>Góc nhìn: Toàn cảnh</option>
-      <option value="edge">Góc nhìn: Nhìn ngang (Dust)</option>
-      <option value="core">Góc nhìn: Lõi Sgr A*</option>
-      <option value="solar">Góc nhìn: Hệ Mặt Trời</option>
-      <option value="probes">Góc nhìn: 5 Tàu liên sao</option>
-      <option value="lmc">Góc nhìn: Đám mây Magellan</option>
-      <option value="ghz">Chế độ: Vùng Sự Sống Ngân Hà (GHZ)</option>
-      <option value="light">Chế độ: Sóng Ánh Sáng từ Trái Đất (ly)</option>
-      <option value="milkomeda">Mô phỏng: Sáp nhập Milkomeda (+4.5B)</option>
+      <option value="top" selected>Toàn cảnh</option>
+      <option value="edge">Nhìn ngang (Dust)</option>
+      <option value="core">Lõi Sgr A*</option>
+      <option value="solar">Hệ Mặt Trời</option>
+      <option value="probes">5 Tàu liên sao</option>
+      <option value="lmc">Đám mây Magellan</option>
+      <option value="ghz">Vùng Sự Sống (GHZ)</option>
+      <option value="light">Sóng Ánh Sáng (ly)</option>
+      <option value="milkomeda">Sáp nhập Milkomeda</option>
     </select>
     <select id="sel-speed" class="hud-select" aria-label="Tốc độ mô phỏng">
-      <option value="1" selected>Tốc độ: 1× Realtime</option>
-      <option value="86400">Tốc độ: 1 Ngày/s</option>
-      <option value="31557600">Tốc độ: 1 Năm/s</option>
-      <option value="3.15576e10">Tốc độ: 1K Năm/s</option>
-      <option value="3.15576e13">Tốc độ: 1M Năm/s</option>
-      <option value="3.15576e14">Tốc độ: 10M Năm/s</option>
-      <option value="0">Tốc độ: Tạm dừng</option>
-      <option value="custom">⚙ Tốc độ tùy ý...</option>
+      <option value="1" selected>1× Thực tế</option>
+      <option value="86400">1 Ngày/s</option>
+      <option value="31557600">1 Năm/s</option>
+      <option value="3.15576e10">1K Năm/s</option>
+      <option value="3.15576e13">1M Năm/s</option>
+      <option value="3.15576e14">10M Năm/s</option>
+      <option value="0">Tạm dừng</option>
+      <option value="custom">⚙ Tùy ý...</option>
     </select>
     <select id="sel-epoch" class="hud-select" aria-label="Dòng thời gian lịch sử Ngân Hà">
-      <option value="now" selected>Kỷ nguyên: Hiện tại</option>
+      <option value="now" selected>Hiện tại (Live)</option>
       <option value="-0.001">Năm 1054: Siêu tân tinh SN 1054 (M1)</option>
       <option value="-0.3">300,000 năm trước: Loài người Homo sapiens</option>
       <option value="-4">4 triệu năm trước: Lõi phun Bong bóng Fermi</option>
@@ -502,7 +504,7 @@
   <script src="probes3d.js?v=6"></script>
   <script src="mw-pois-extra.js?v=3"></script>
   <script src="poi3d.js?v=3"></script>
-  <script src="shortcuts.js?v=3"></script>
+  <script src="shortcuts.js?v=4"></script>
   <script>
     (function () {
       const wrap = document.getElementById('canvas-wrap');
@@ -1331,38 +1333,48 @@
       pulseRing.rotation.x = -Math.PI / 2;
       solarGroup.add(pulseRing);
 
-      // 5 Interstellar Probes departing from Solar System (exaggerated local vector fan so visible in MW!)
-      // Real galactic departure vectors (l, b) converted to local galactic (x, y, z)
+      // 5 Interstellar Probes departing from Solar System with real escape speeds (AU/yr) & galactic departure vectors (l, b)
       const PROBES_CFG = [
-        { id: 'voyager1',    name: 'Voyager 1 (166 AU)',    launchYr: 1977.68, dir: [ 0.72,  0.57, -0.39], len: 4.8, color: 0xffb830 },
-        { id: 'voyager2',    name: 'Voyager 2 (139 AU)',    launchYr: 1977.63, dir: [ 0.42, -0.78, -0.46], len: 4.1, color: 0x38f294 },
-        { id: 'pioneer10',   name: 'Pioneer 10 (137 AU)',   launchYr: 1972.17, dir: [-0.88, -0.18,  0.44], len: 4.0, color: 0x38bdf8 },
-        { id: 'pioneer11',   name: 'Pioneer 11 (116 AU)',   launchYr: 1973.26, dir: [ 0.86,  0.22, -0.46], len: 3.4, color: 0xf472b6 },
-        { id: 'newhorizons', name: 'New Horizons (62 AU)',  launchYr: 2006.05, dir: [ 0.91, -0.19, -0.36], len: 2.3, color: 0xc084fc }
+        { id: 'voyager1',    baseName: 'Voyager 1',    au2026: 166, auPerYr: 3.57, launchYr: 1977.68, dir: [ 0.72,  0.57, -0.39], len: 4.8, color: 0xffb830 },
+        { id: 'voyager2',    baseName: 'Voyager 2',    au2026: 139, auPerYr: 3.24, launchYr: 1977.63, dir: [ 0.42, -0.78, -0.46], len: 4.1, color: 0x38f294 },
+        { id: 'pioneer10',   baseName: 'Pioneer 10',   au2026: 137, auPerYr: 2.51, launchYr: 1972.17, dir: [-0.88, -0.18,  0.44], len: 4.0, color: 0x38bdf8 },
+        { id: 'pioneer11',   baseName: 'Pioneer 11',   au2026: 116, auPerYr: 2.36, launchYr: 1973.26, dir: [ 0.86,  0.22, -0.46], len: 3.4, color: 0xf472b6 },
+        { id: 'newhorizons', baseName: 'New Horizons', au2026:  62, auPerYr: 2.90, launchYr: 2006.05, dir: [ 0.91, -0.19, -0.36], len: 2.3, color: 0xc084fc }
       ];
 
       const poiLayer = document.getElementById('poi-labels-layer');
       const probeNodes = [];
 
       PROBES_CFG.forEach(pr => {
-        const v = new THREE.Vector3(...pr.dir).normalize().multiplyScalar(pr.len);
+        const dirVec = new THREE.Vector3(...pr.dir).normalize();
+        const v = dirVec.clone().multiplyScalar(pr.len);
         const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), v]);
-        const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: pr.color, transparent: true, opacity: 0.65 }));
+        const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: pr.color, transparent: true, opacity: 0.72 }));
+        line.frustumCulled = false;
         solarGroup.add(line);
 
         // Accurate 3D Spacecraft Model oriented with High-Gain Dish pointing back toward Sun
         const model = window.createSpacecraftModel(pr.id, 0.32);
         model.position.copy(v);
-        const toSun = v.clone().negate().normalize();
+        const toSun = dirVec.clone().negate();
         model.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), toSun);
+        // Subtle color-coded beacon so moving probes remain crisp as they cruise outward from Solar System
+        const beacon = new THREE.Mesh(
+          new THREE.SphereGeometry(0.14, 10, 10),
+          new THREE.MeshBasicMaterial({ color: pr.color, transparent: true, opacity: 0.85 })
+        );
+        model.add(beacon);
         solarGroup.add(model);
 
         const lbl = document.createElement('div');
         lbl.className = 'poi-label probe';
-        lbl.textContent = pr.name;
+        lbl.textContent = `${pr.baseName} (${pr.au2026} AU)`;
         lbl.onclick = () => { openWikiArticle(pr.id); focusProbe(pr.id); };
         poiLayer.appendChild(lbl);
-        probeNodes.push({ id: pr.id, launchYr: pr.launchYr, dot: model, line, lbl });
+        probeNodes.push({
+          id: pr.id, baseName: pr.baseName, au2026: pr.au2026, auPerYr: pr.auPerYr,
+          launchYr: pr.launchYr, dirVec, liveAu: pr.au2026, dot: model, line, lbl
+        });
       });
 
       // =========================================================================
@@ -2058,8 +2070,8 @@
           wikiBack: '← Mục lục',
           searchPh: 'Tìm TRAPPIST-1, Proxima, Sgr A*, Voyager, Pillars...',
           cats: { all: 'Tất cả', core: 'Lõi Ngân Hà', exoplanet: 'Ngoại hành tinh', star: 'Ngôi sao', deep: 'Hố đen & Tinh vân', probe: 'Tàu liên sao', structure: 'Cấu trúc' },
-          cam: { top: 'Góc nhìn: Toàn cảnh', edge: 'Góc nhìn: Nhìn ngang (Dải bụi)', core: 'Góc nhìn: Lõi Sgr A*', solar: 'Góc nhìn: Hệ Mặt Trời', probes: 'Góc nhìn: 5 Tàu liên sao', lmc: 'Góc nhìn: Đám mây Magellan', ghz: 'Chế độ: Vùng Sự Sống Ngân Hà (GHZ)', light: 'Chế độ: Sóng Ánh Sáng từ Trái Đất', milkomeda: 'Mô phỏng: Sáp nhập Milkomeda (+4.5 tỷ năm)' },
-          speed: { '1': 'Tốc độ: 1× Thời gian thực', '86400': 'Tốc độ: 1 Ngày/s', '31557600': 'Tốc độ: 1 Năm/s', '3.15576e10': 'Tốc độ: 1.000 Năm/s', '3.15576e13': 'Tốc độ: 1 Triệu năm/s', '3.15576e14': 'Tốc độ: 10 Triệu năm/s', '0': 'Tốc độ: Tạm dừng', 'custom': '⚙ Tốc độ tùy ý...' },
+          cam: { top: 'Toàn cảnh', edge: 'Nhìn ngang (Bụi)', core: 'Lõi Sgr A*', solar: 'Hệ Mặt Trời', probes: '5 Tàu liên sao', lmc: 'Đám mây Magellan', ghz: 'Vùng Sự Sống (GHZ)', light: 'Sóng Ánh Sáng (ly)', milkomeda: 'Sáp nhập Milkomeda' },
+          speed: { '1': '1× Thực tế', '86400': '1 Ngày/s', '31557600': '1 Năm/s', '3.15576e10': '1K Năm/s', '3.15576e13': '1M Năm/s', '3.15576e14': '10M Năm/s', '0': 'Tạm dừng', 'custom': '⚙ Tùy ý...' },
           stars: { '100000': '100K sao', '500000': '500K sao', '1000000': '1M sao' },
           orbit: 'Quỹ đạo', solarLink: 'Hệ Mặt Trời →', flyBtn: '🎯 Bay tới trong 3D', openSolar: 'Xem trong Hệ Mặt Trời 3D →',
           infobox: 'Thông số thiên văn', overview: 'Tổng quan', facts: 'Điểm nổi bật',
@@ -2080,8 +2092,8 @@
           wikiBack: '← Index',
           searchPh: 'Search TRAPPIST-1, Proxima, Sgr A*, Voyager, Pillars...',
           cats: { all: 'All', core: 'Galactic Core', exoplanet: 'Exoplanets', star: 'Stars', deep: 'BH & Nebulae', probe: 'Probes', structure: 'Structure' },
-          cam: { top: 'View: Overview', edge: 'View: Edge-On (Dust)', core: 'View: Core Sgr A*', solar: 'View: Solar System', probes: 'View: 5 Interstellar Probes', lmc: 'View: Magellanic Clouds', ghz: 'Mode: Galactic Habitable Zone', light: 'Mode: Earth Light Wavefront (ly)', milkomeda: 'Sim: Milkomeda Merger (+4.5B yr)' },
-          speed: { '1': 'Speed: 1× Realtime', '86400': 'Speed: 1 Day/s', '31557600': 'Speed: 1 Year/s', '3.15576e10': 'Speed: 1K Yr/s', '3.15576e13': 'Speed: 1M Yr/s', '3.15576e14': 'Speed: 10M Yr/s', '0': 'Speed: Paused', 'custom': '⚙ Custom Speed...' },
+          cam: { top: 'Overview', edge: 'Edge-On (Dust)', core: 'Core Sgr A*', solar: 'Solar System', probes: '5 Probes', lmc: 'Magellanic Clouds', ghz: 'Habitable Zone', light: 'Light Wave (ly)', milkomeda: 'Milkomeda (+4.5B)' },
+          speed: { '1': '1× Realtime', '86400': '1 Day/s', '31557600': '1 Year/s', '3.15576e10': '1K Yr/s', '3.15576e13': '1M Yr/s', '3.15576e14': '10M Yr/s', '0': 'Paused', 'custom': '⚙ Custom...' },
           stars: { '100000': '100K stars', '500000': '500K stars', '1000000': '1M stars' },
           orbit: 'Orbit', solarLink: 'Solar System →', flyBtn: '🎯 Focus in 3D', openSolar: 'Open Solar System 3D →',
           infobox: 'Astronomical Data', overview: 'Overview', facts: 'Highlights',
@@ -2931,6 +2943,29 @@
           }
         }
 
+        // Update 5 Interstellar Probes outward escape positions BEFORE rendering so they visibly cruise away from Solar System at >= 1 Yr/s!
+        const simYearMw = 2000.0 + (simTimeMs - J2000_MS) / (365.25 * 86400 * 1000);
+        const fastGalaxySpin = timeScale >= 3.15576e13;
+        const focusedProbe = probeNodes.find(p => p.dot === followTargetObj);
+        probeNodes.forEach(pr => {
+          const exists = simYearMw >= pr.launchYr;
+          // Keep all 5 probes visible when watching Solar System at 1 Yr/s / 1K Yr/s! Only isolate sibling probes when locked onto a specific probe at >= 1M Yr/s.
+          const hideForIsolation = fastGalaxySpin && focusedProbe && focusedProbe !== pr;
+          pr.dot.visible = exists && !hideForIsolation;
+          pr.line.visible = exists && !hideForIsolation;
+          if (!exists) return;
+          const liveAu = Math.max(1.0, pr.au2026 + (simYearMw - 2026.97) * pr.auPerYr);
+          pr.liveAu = liveAu;
+          // Smooth continuous expansion: linear near Solar System (clearly visible at 1 Yr/s), soft-log beyond 350 AU so it never explodes at 1M-10M Yr/s
+          const visLen = liveAu <= 350
+            ? (0.55 + liveAu * 0.0256)
+            : (9.51 + Math.log1p((liveAu - 350) / 180) * 3.6);
+          pr.dot.position.copy(pr.dirVec).multiplyScalar(visLen);
+          const pAttr = pr.line.geometry.attributes.position;
+          pAttr.setXYZ(1, pr.dot.position.x, pr.dot.position.y, pr.dot.position.z);
+          pAttr.needsUpdate = true;
+        });
+
         controls.update();
         renderer.render(scene, camera);
 
@@ -2947,12 +2982,9 @@
           return true;
         }
 
-        // High-speed isolation (mirrors Solar System planet <-> satellite isolation):
-        // - At >= 1 Yr/s: focusing Solar System temporarily hides the 5 probes; focusing 1 probe hides sibling probes & Solar label.
-        // - At >= 1M Yr/s: hide all dizzying spinning POI & probe labels except the active followed object!
+        // High-speed isolation:
+        // - At >= 1M Yr/s: hide all dizzying spinning POI & sibling probe labels except the active followed object!
         const highSpeedMw = timeScale >= 31557600;
-        const fastGalaxySpin = timeScale >= 3.15576e13;
-        const focusedProbe = probeNodes.find(p => p.dot === followTargetObj);
 
         // Solar label (highest priority, hidden when isolating a specific probe or another target at high speed)
         const hideSolarLbl = (highSpeedMw && focusedProbe) || (fastGalaxySpin && followTargetObj && followTargetObj !== solarGroup);
@@ -2969,8 +3001,7 @@
           } else solarLabel.style.display = 'none';
         } else solarLabel.style.display = 'none';
 
-        // Hide interstellar probes, Fermi Bubbles & historical Supernova Remnants before they existed!
-        const simYearMw = 2000.0 + (simTimeMs - J2000_MS) / (365.25 * 86400 * 1000);
+        // Hide Fermi Bubbles & historical Supernova Remnants before they existed!
         const fermiExists = simYearMw >= -4500000;
         fermiLobes.forEach(l => l.visible = fermiExists);
         const EPOCH_MIN_YEAR = {
@@ -2984,27 +3015,28 @@
           const minY = EPOCH_MIN_YEAR[p.item.id];
           if (minY !== undefined) p.mesh.visible = (simYearMw >= minY);
         });
-        probeNodes.forEach(pr => {
-          const exists = simYearMw >= pr.launchYr;
-          const hideForIsolation = highSpeedMw && (
-            followTargetObj === solarGroup ||
-            (focusedProbe && focusedProbe !== pr)
-          );
-          pr.dot.visible = exists && !hideForIsolation;
-          pr.line.visible = exists && !hideForIsolation;
-        });
 
-        // Probe labels (show when zoomed within 48 units of Solar System AND not hidden by high-speed spin/isolation)
+        function formatMwProbeDist(au) {
+          if (au >= 6324) {
+            const ly = au / 63241.077;
+            return ly >= 100 ? Math.round(ly).toLocaleString(currentLang === 'vi' ? 'vi-VN' : 'en-US') + ' ly' : ly.toFixed(2) + ' ly';
+          }
+          if (au >= 1000) return Math.round(au).toLocaleString(currentLang === 'vi' ? 'vi-VN' : 'en-US') + ' AU';
+          return au.toFixed(1) + ' AU';
+        }
+
+        // Probe labels (show when zoomed within 85 units of Solar System AND update live AU / ly!)
         const camDistToSolar = camera.position.distanceTo(solarGroup.position);
-        const showProbes = camDistToSolar < 48;
-        probeNodes.forEach(({ dot, lbl }) => {
+        const showProbes = camDistToSolar < 85;
+        probeNodes.forEach(({ baseName, liveAu, dot, lbl }) => {
           if (!showProbes || !dot.visible || (fastGalaxySpin && followTargetObj !== dot)) { lbl.style.display = 'none'; return; }
+          lbl.textContent = `${baseName} · ${formatMwProbeDist(liveAu)}`;
           dot.getWorldPosition(worldPos);
           tempVec.copy(worldPos).project(camera);
           if (tempVec.z < 1) {
             const px = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
             const py = (-tempVec.y * 0.5 + 0.5) * window.innerHeight;
-            if (canPlaceLabel(px + 60, py, 130, 22)) {
+            if (canPlaceLabel(px + 60, py, 145, 22)) {
               lbl.style.display = 'block'; lbl.style.left = px + 'px'; lbl.style.top = py + 'px';
             } else lbl.style.display = 'none';
           } else lbl.style.display = 'none';
@@ -3049,10 +3081,20 @@
         }
       }
 
+      const hudBottomEl = document.querySelector('.hud-bottom');
+      function syncDockLayout() {
+        if (!hudBottomEl) return;
+        const h = Math.ceil(hudBottomEl.getBoundingClientRect().height) + 24;
+        document.documentElement.style.setProperty('--dock-h', h + 'px');
+      }
+      if (window.ResizeObserver && hudBottomEl) new ResizeObserver(syncDockLayout).observe(hudBottomEl);
+      syncDockLayout();
+
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
+        syncDockLayout();
       });
 
       requestAnimationFrame(animate);
