@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ASTROMETRICS // MILKY WAY 3D — Cosmic Perspective</title>
   <style>
     :root {
@@ -324,10 +324,50 @@
     #hover-tip strong { color: var(--amber); }
 
     @media (max-width: 760px) {
-      .hud-top-left { width: calc(100vw - 28px); padding: 10px 12px; }
-      .wiki-drawer { top: 10px; right: 10px; left: 10px; width: auto; bottom: 112px; }
+      /* Ultra-compact iPhone Top Status Pill (tap to expand full 6-row telemetry table!) */
+      .hud-top-left {
+        top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px; width: auto;
+        padding: 6px 10px; border-radius: 12px; cursor: pointer;
+      }
+      .hud-top-left .sys-tag { font-size: 9px; margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hud-top-left h1 { font-size: 12.5px; }
+      .hud-top-left .sub { display: none; }
+      .hud-top-left .kv-grid { display: none; margin-top: 6px; padding-top: 6px; font-size: 11px; }
+      .hud-top-left.mobile-expanded .kv-grid { display: grid; }
+      .hud-top-left .badge::after { content: ' ▾'; opacity: 0.75; }
+      .hud-top-left.mobile-expanded .badge::after { content: ' ▴'; }
+
+      /* Slim 1-row horizontally scrollable pill bar at bottom (only ~40px tall!) */
+      .hud-bottom {
+        bottom: max(8px, env(safe-area-inset-bottom)); left: 8px; right: 8px; transform: none;
+        width: auto; max-width: none; padding: 4px 6px; gap: 4px;
+        flex-wrap: nowrap; justify-content: flex-start;
+        overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        border-radius: 999px;
+      }
+      .hud-bottom::-webkit-scrollbar { display: none; }
+      .hud-select { height: 30px; line-height: 28px; max-width: 126px; font-size: 10.5px; padding: 0 18px 0 8px; }
+      .hud-bottom button, .hud-bottom a.btn { height: 30px; min-height: 30px; padding: 0 9px; font-size: 10.5px; }
+      #btn-shortcuts { display: none !important; }
+      #btn-toggle-wiki { display: inline-flex !important; }
       .sep { display: none; }
-      .hud-bottom button, .hud-bottom a.btn { min-height: 40px; padding: 8px 10px; }
+
+      /* iOS Bottom Sheet Wiki Drawer + prevent Safari input auto-zoom (16px) */
+      .wiki-drawer {
+        top: auto; left: 8px; right: 8px; width: auto;
+        bottom: calc(50px + max(8px, env(safe-area-inset-bottom)));
+        max-height: 58dvh; border-radius: 14px;
+      }
+      .wiki-drawer.collapsed { transform: translateY(calc(100% + 90px)); }
+      .wiki-edge-tab { display: none; }
+      .wiki-body { min-height: 0; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: 18px; }
+      .wiki-search-bar input { font-size: 16px; }
+      .epoch-banner {
+        top: calc(54px + max(8px, env(safe-area-inset-top))); bottom: auto;
+        left: 8px; right: 8px; transform: none; width: auto; max-width: none;
+        padding: 7px 10px; font-size: 11px;
+      }
+      #hover-tip { display: none !important; }
     }
   </style>
 </head>
@@ -2224,6 +2264,11 @@
       }
       document.getElementById('btn-wiki-close').onclick = () => setWikiOpen(false);
       document.getElementById('btn-toggle-wiki').onclick = () => setWikiOpen(wikiDrawer.classList.contains('collapsed'));
+      // Mobile tap-to-expand top telemetry card
+      const hudTopLeftEl = document.querySelector('.hud-top-left');
+      if (hudTopLeftEl) hudTopLeftEl.addEventListener('click', () => {
+        if (window.innerWidth <= 760) hudTopLeftEl.classList.toggle('mobile-expanded');
+      });
 
       // Side Edge Pull-Tab: click OR drag left/right to open/close Wiki drawer
       const edgeTab = document.getElementById('wiki-edge-tab');
